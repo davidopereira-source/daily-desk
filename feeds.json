@@ -121,10 +121,6 @@
      ],
      "rss": [
       {
-       "url": "https://www.espn.com/espn/rss/news",
-       "name": "ESPN"
-      },
-      {
        "url": "https://www.cbssports.com/rss/headlines/",
        "name": "CBS Sports"
       }
@@ -294,12 +290,6 @@
        "q": "NFL OR \"college football\"",
        "lang": "en"
       }
-     ],
-     "rss": [
-      {
-       "url": "https://www.espn.com/espn/rss/nfl/news",
-       "name": "ESPN"
-      }
      ]
     },
     {
@@ -309,12 +299,6 @@
       {
        "q": "NBA OR \"men's college basketball\" OR EuroLeague",
        "lang": "en"
-      }
-     ],
-     "rss": [
-      {
-       "url": "https://www.espn.com/espn/rss/nba/news",
-       "name": "ESPN"
       }
      ]
     },
@@ -326,12 +310,6 @@
        "q": "MLB OR baseball -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
        "lang": "en"
       }
-     ],
-     "rss": [
-      {
-       "url": "https://www.espn.com/espn/rss/mlb/news",
-       "name": "ESPN"
-      }
      ]
     },
     {
@@ -341,12 +319,6 @@
       {
        "q": "NHL OR \"Stanley Cup\"",
        "lang": "en"
-      }
-     ],
-     "rss": [
-      {
-       "url": "https://www.espn.com/espn/rss/nhl/news",
-       "name": "ESPN"
       }
      ]
     },

@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "site", "news.json")
 UA = "Mozilla/5.0 (compatible; personal-news-reader/1.0)"
 MAX_AGE_H = 72
+MORE_TOP, MORE_TOPIC, MORE_LEAGUE = 160, 60, 36  # stories kept per section for the extra pages
 # Low-value pages (stat sheets, live-score widgets, betting, streaming guides).
 JUNK = re.compile(r"stats & head-to-head|head-to-head|live score|how to watch|live stream|watch .* free|"
                   r"lineups \||betting|odds|prediction|palpite|onde assistir|ao vivo|horário e escalações", re.I)
@@ -278,6 +279,8 @@ def add_photos(out, photo_pool=()):
         for tid in ids:
             order += [st for st in sts if tid in st["topics"]][:5]
         order += sts
+    for s_ in out["sections"]:
+        order += s_.get("more", [])
     todo, seen = [], set()
     for st in order:
         if st["image"] or id(st) in seen:
@@ -324,7 +327,7 @@ def add_photos(out, photo_pool=()):
     print("photos borrowed from related outlet stories:", borrowed)
     # Check that the photos people will see actually load; drop the ones that don't.
     visible = []
-    for st in order[:900]:
+    for st in order[:2600]:
         if st["image"] and st["image"] not in visible:
             visible.append(st["image"])
     unchecked = [u for u in visible if "ok:" + u not in cache][:400]
@@ -343,7 +346,7 @@ def add_photos(out, photo_pool=()):
             dropped += 1
     print("photos checked: %d new, %d stories lost a photo that would not load" % (len(unchecked), dropped))
     # Keep the cache from growing forever: only links still on the page, plus new hits.
-    live = {l for s_ in out["sections"] for st in s_.get("stories", []) for l in st.get("_cands", [])}
+    live = {l for s_ in out["sections"] for st in s_.get("stories", []) + s_.get("more", []) for l in st.get("_cands", [])}
     live |= {"ok:" + u for u in visible}
     cache = {k: v for k, v in cache.items() if k in live}
     for s_ in out["sections"]:
@@ -372,7 +375,7 @@ def pick_trending(out):
     return best
 
 
-def pick_appealing(out, n=10, per_section=3):
+def pick_appealing(out, n=16, per_section=4):
     """The Trending page: a short mix of the most appealing stories from every section.
     Appeal = ranking score x how many outlets carry it, favoring fresh stories with a photo."""
     now, cands = time.time(), []
@@ -557,12 +560,28 @@ def main():
                 for s in [s for s in stories if lid in s["topics"]][:8]:
                     add(s)
         keep.sort(key=lambda s: -s["score"])
+        # The full list for the "next page" pages: kept in a separate file so the first load stays small.
+        full, fids = list(keep), set(ids)
+        def add_full(s):
+            if id(s) not in fids:
+                fids.add(id(s)); full.append(s)
+        for s in stories[:MORE_TOP]:
+            add_full(s)
+        for tp in sec["topics"]:
+            for s in [s for s in stories if tp["id"] in s["topics"]][:MORE_TOPIC]:
+                add_full(s)
+            for lg in tp.get("leagues", []):
+                lid = tp["id"] + "." + lg["id"]
+                for s in [s for s in stories if lid in s["topics"]][:MORE_LEAGUE]:
+                    add_full(s)
+        full.sort(key=lambda s: -s["score"])
         out["sections"].append({
             "id": sec["id"], "title": sec["title"],
             "topics": [dict({"id": t["id"], "title": t["title"]},
                             **({"leagues": [{"id": t["id"] + "." + l["id"], "title": l["title"]} for l in t["leagues"]]} if t.get("leagues") else {}))
                        for t in sec["topics"]],
             "stories": keep,
+            "more": full,
         })
         lids = {t["id"] + "." + l["id"] for t in sec["topics"] for l in t.get("leagues", [])}
         tables = {k: v for k, v in table_data.items() if k in lids}
@@ -574,8 +593,16 @@ def main():
     out["ticker"] = ticker_data(out)
     out["picks"] = pick_appealing(out)
     for s_ in out["sections"]:
-        for st in s_.get("stories", []):
+        for st in s_.get("stories", []) + s_.get("more", []):
             st.pop("_cands", None)
+    more_dir = os.path.join(os.path.dirname(OUT), "more")
+    os.makedirs(more_dir, exist_ok=True)
+    for s_ in out["sections"]:
+        full = s_.pop("more", None)
+        if full:
+            with open(os.path.join(more_dir, s_["id"] + ".json"), "w", encoding="utf-8") as f:
+                json.dump({"generated": out["generated"], "stories": full}, f, ensure_ascii=False, separators=(",", ":"))
+            print("  more/%s.json: %d stories" % (s_["id"], len(full)))
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:

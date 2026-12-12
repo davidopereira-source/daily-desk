@@ -2,3 +2,4 @@ site/news.json
 __pycache__/
 site/news.js
 site/photos.json
+site/more/

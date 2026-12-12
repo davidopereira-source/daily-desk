@@ -143,6 +143,14 @@ footer{border-top:6px solid var(--ink);padding:18px 0 40px;color:var(--mute);fon
 @media(max-width:700px){.front{grid-template-columns:minmax(0,1fr)}.lead{grid-template-columns:minmax(0,1fr)}.m{grid-template-columns:4.6em 2.4em minmax(0,1fr)}.m a{grid-column:3}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mute)}}
 @media(prefers-reduced-motion:no-preference){a h3,a h2{transition:color .15s}}
+.pager{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;margin:36px 0 10px;padding-top:24px;border-top:2px solid var(--ink)}
+.pager .pg-step{justify-self:start;font-weight:800}.pager>:last-child{justify-self:end}
+.pager button{font:700 15px Archivo,sans-serif;color:var(--ink);background:var(--chip);border:0;border-radius:999px;padding:10px 16px;cursor:pointer;min-width:44px;min-height:44px}
+.pager button:hover{background:var(--line)}
+.pager button[aria-current=page]{background:var(--ink);color:var(--bg)}
+.pg-nums{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}.pg-gap{color:var(--mute);padding:0 2px}
+.pg-h{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:24px 0 0}
+@media(max-width:600px){.pager{grid-template-columns:1fr 1fr}.pg-nums{grid-column:1/-1;order:-1}}
 /* Readability: more breathing room and clearer type */
 :root{--meta:light-dark(#767676,#9a9a9a)}
 body{font-size:17px;line-height:1.6}
@@ -289,18 +297,47 @@ function section(s){
   c2.innerHTML=leagues.length?[{id:'all',title:'All '+sport.title.toLowerCase()}].concat(leagues).map(l=>`<button type="button" data-l="${esc(l.id)}" aria-pressed="${l.id===lg}">${esc(l.title)}</button>`).join(''):'';
   const want=lg!=='all'?lg:cur, q=query.toLowerCase();
   const list=s.stories.filter(st=>(want==='all'||st.topics.includes(want))&&(!q||(st.title+' '+st.source).toLowerCase().includes(q)));
+  loadMore(s);
+  const key=s.id+'|'+want+'|'+q, pages=Math.max(1,Math.ceil(list.length/PAGE));
+  const page=Math.min(pg[key]||1,pages), pager=pagerHtml(page,pages,key);
+  if(page>1){
+    $('#main').innerHTML=`<h2 class="pg-h">Page ${page} of ${pages}</h2><div class="grid">${list.slice((page-1)*PAGE,page*PAGE).map(st=>card(st,s,true,'h3','top')).join('')}</div>`+pager;
+    return;
+  }
+  list.length=Math.min(list.length,PAGE);
   const table=lg!=='all'?standings(s,lg):'';
   if(!list.length){$('#main').innerHTML=table+'<p class="empty">No stories match right now.</p>';return}
   if(table){
     // Table on the left, the league's top stories beside it, the rest below.
     const t=(s.standings||{})[lg], rows=t.groups.reduce((n,g)=>n+g.rows.length+2,0);
     const n=Math.max(4,Math.min(12,Math.round(rows/4.5))), side=photoFirst(list).slice(0,n), more=list.filter(st=>!side.includes(st));
-    $('#main').innerHTML=`<div class="withtable"><div>${table}</div><aside class="scol" aria-label="Top stories"><h2>Top stories</h2>${side.map((st,i)=>card(st,s,true,'h3',i?'thumb':'top')).join('')}</aside></div>${more.length?`<div class="grid">${more.map(st=>card(st,s,true,'h3','top')).join('')}</div>`:''}`;
+    $('#main').innerHTML=`<div class="withtable"><div>${table}</div><aside class="scol" aria-label="Top stories"><h2>Top stories</h2>${side.map((st,i)=>card(st,s,true,'h3',i?'thumb':'top')).join('')}</aside></div>${more.length?`<div class="grid">${more.map(st=>card(st,s,true,'h3','top')).join('')}</div>`:''}`+pager;
     return;
   }
   const [a,...rest]=photoFirst(list);
-  $('#main').innerHTML=table+`<div class="lead"><div>${card(a,s,true,'h2','top')}</div><div class="side">${rest.slice(0,4).map(st=>card(st,s,true,'h3','thumb')).join('')}</div></div><div class="grid">${rest.slice(4).map(st=>card(st,s,true,'h3','top')).join('')}</div>`;
+  $('#main').innerHTML=table+`<div class="lead"><div>${card(a,s,true,'h2','top')}</div><div class="side">${rest.slice(0,4).map(st=>card(st,s,true,'h3','thumb')).join('')}</div></div><div class="grid">${rest.slice(4).map(st=>card(st,s,true,'h3','top')).join('')}</div>`+pager;
 }
+// ---- More pages: each section's full story list loads on first visit; 24 stories a page ----
+const PAGE=24, pg={}, moreState={};
+function loadMore(s){
+  if(s._full||moreState[s.id]||location.protocol==='file:')return;
+  moreState[s.id]='loading';
+  fetch('more/'+s.id+'.json?v='+(data.generated||0),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+    delete moreState[s.id];
+    const cur=data&&sec(s.id); if(!d||!cur||d.generated!==data.generated||!(d.stories||[]).length)return;
+    cur.stories=d.stories; cur._full=true;
+    if((location.hash.slice(1)||'front')===s.id)route();
+  }).catch(()=>{moreState[s.id]='failed'});
+}
+function pagerHtml(page,pages,key){
+  if(pages<2)return '';
+  const nums=[]; for(let i=1;i<=pages;i++)if(i===1||i===pages||Math.abs(i-page)<=2)nums.push(i);
+  const btn=(p,label,extra='')=>`<button type="button" data-p="${p}" data-k="${esc(key)}"${extra}>${label}</button>`;
+  let out='',last=0;
+  for(const i of nums){if(i-last>1)out+='<span class="pg-gap">…</span>';out+=btn(i,i,i===page?' aria-current="page"':'');last=i}
+  return `<div class="pager" role="navigation" aria-label="Pages">${page>1?btn(page-1,'← Previous page',' class="pg-step"'):'<span></span>'}<div class="pg-nums">${out}</div>${page<pages?btn(page+1,'Next page →',' class="pg-step"'):'<span></span>'}</div>`;
+}
+$('#main').addEventListener('click',e=>{const b=e.target.closest('.pager button');if(!b)return;pg[b.dataset.k]=+b.dataset.p;route();(document.querySelector('#tools')||document.body).scrollIntoView({block:'start'});window.scrollBy(0,-($('nav')?.offsetHeight||0))});
 function route(){
   const id=location.hash.slice(1)||'front';
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});

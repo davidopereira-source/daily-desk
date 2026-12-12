@@ -9,9 +9,11 @@ jobs:
       - run: |
           mkdir out && cd out
           UA="DailyDesk/1.0 (https://github.com/davidopereira-source/daily-desk)"
-          curl -sSL --compressed -A "$UA" "https://liquipedia.net/rocketleague/api.php?action=parse&page=Liquipedia:Matches&format=json&prop=text" -o matches.json
+          A='{{#invoke:Lua|invoke|module=MatchTicker/Custom|fn=mainPage|dev=false|type=upcoming|limit=60|variant=carousel|filterGroupPrefix=filterbuttons|filterbuttons-liquipediatier=1,2,3,4}}'
+          curl -sSL --compressed -A "$UA" --data-urlencode "text=$A" -d action=parse -d format=json -d prop=text -d contentmodel=wikitext -d title=Main_Page "https://liquipedia.net/rocketleague/api.php" -o a.json
           sleep 31
-          curl -sSL --compressed -A "$UA" "https://liquipedia.net/rocketleague/api.php?action=parse&page=Main_Page&format=json&prop=text" -o main.json
+          B='{{#invoke:Lua|invoke|module=MatchTicker/Custom|fn=mainPage|dev=false|type=upcoming|limit=60|variant=carousel|tier=1,2,3,4}}'
+          curl -sSL --compressed -A "$UA" --data-urlencode "text=$B" -d action=parse -d format=json -d prop=text -d contentmodel=wikitext -d title=Main_Page "https://liquipedia.net/rocketleague/api.php" -o b.json
           ls -la
           git init -q -b probe && git add . && git -c user.name=probe -c user.email=probe@users.noreply.github.com commit -qm probe
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" probe

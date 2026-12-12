@@ -188,8 +188,18 @@ function hero(t){
   return `<section class="hero" aria-label="Trending today">${pic(st)}<div><span class="hot">Top story today</span><div class="meta" style="margin-top:12px"><b>${esc(st.source)}</b><span>${ago(st.ts)}</span><span class="tag">${esc(s.title)}${tagOf(st)&&tname(s,tagOf(st))?' · '+esc(tname(s,tagOf(st))):''}</span></div><a href="${safe(st.link)}" target="_blank" rel="noopener"><h2>${esc(st.title)}</h2></a>${st.summary?`<p class="sum">${esc(st.summary)}</p>`:''}${also(st)}</div></section>`;
 }
 function front(){
-  $('#tools').hidden=true;
+  // Search box on Trending searches every news section at once.
+  $('#tools').hidden=false;$('#chips').innerHTML='';$('#chips2').hidden=true;
   const news=data.sections.filter(s=>s.type!=='liquipedia'), r=data.sections.find(s=>s.type==='liquipedia');
+  const q=query.trim().toLowerCase();
+  if(q){
+    const seen=new Set(), hits=[];
+    for(const s of news)for(const st of s.stories)if(!seen.has(st.link)&&(st.title+' '+st.source+' '+(st.summary||'')).toLowerCase().includes(q)){seen.add(st.link);hits.push({s,st})}
+    hits.sort((a,b)=>b.st.score-a.st.score);
+    const tagged=({s,st})=>{const t=tagOf(st),tn=t?tname(s,t):'';return `<article>${pic(st)}<div class="meta"><b>${esc(st.source)}</b><span>${ago(st.ts)}</span><span class="tag">${esc(s.title)}${tn?' · '+esc(tn):''}</span></div><a href="${safe(st.link)}" target="_blank" rel="noopener"><h3>${esc(st.title)}</h3></a>${also(st)}</article>`};
+    $('#main').innerHTML=`<h2 class="picks-h">${hits.length} result${hits.length===1?'':'s'} for “${esc(query.trim())}” across all sections${hits.length>60?' (top 60 shown)':''}</h2>`+(hits.length?`<div class="picks">${hits.slice(0,60).map(tagged).join('')}</div>`:'<p class="empty">No headlines match. Try another word.</p>');
+    return;
+  }
   const hot=data.trending&&data.trending.story, skip=st=>!hot||st.link!==hot.link;
   if(data.picks&&data.picks.length){
     // Trending: the story of the day plus a short, hand-picked-style mix from every section.
@@ -269,6 +279,7 @@ function route(){
   const id=location.hash.slice(1)||'front';
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(!data)return;
+  $('#q').placeholder=sec(id)?'Search headlines':'Search all headlines';
   const s=sec(id); !s?front():s.type==='liquipedia'?rlview(s):section(s);
 }
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=location.hash.slice(1);topic[id]=b.dataset.t;try{localStorage.setItem('dd-topic',JSON.stringify(topic))}catch(e){}route()});

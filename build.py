@@ -20,6 +20,9 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "site", "news.json")
 UA = "Mozilla/5.0 (compatible; personal-news-reader/1.0)"
 MAX_AGE_H = 72
+# Low-value pages (stat sheets, live-score widgets, betting, streaming guides).
+JUNK = re.compile(r"stats & head-to-head|head-to-head|live score|how to watch|live stream|watch .* free|"
+                  r"lineups \||betting|odds|prediction|palpite|onde assistir|ao vivo|horário e escalações", re.I)
 GN = {
     "en": "hl=en-US&gl=US&ceid=US:en",
     "pt": "hl=pt-BR&gl=BR&ceid=BR:pt-419",
@@ -192,7 +195,7 @@ def main():
             for it in items:
                 ts = it["ts"] or now - 6 * 3600
                 age_h = max(0.0, (now - ts) / 3600)
-                if age_h > MAX_AGE_H:
+                if age_h > MAX_AGE_H or JUNK.search(it["title"]):
                     continue
                 topic_id = tid or match_topic(it["title"] + " " + it["summary"], sec["topics"])
                 it = dict(it, ts=int(ts), topic=topic_id, tok=tokens(it["title"]),

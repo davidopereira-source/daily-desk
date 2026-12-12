@@ -121,6 +121,8 @@ try{topic=JSON.parse(localStorage.getItem('dd-topic')||'{}');league=JSON.parse(l
 const ago=ts=>{const m=Math.max(1,Math.round((Date.now()/1000-ts)/60));return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 const sec=id=>data.sections.find(s=>s.id===id);
 const tname=(s,id)=>{for(const t of s.topics){if(t.id===id)return t.title;for(const l of t.leagues||[])if(l.id===id)return l.title}return ''};
+// Put a story with a photo first when one is among the top few.
+const photoFirst=list=>{const i=list.slice(0,3).findIndex(st=>st.image);return i>0?[list[i],...list.slice(0,i),...list.slice(i+1)]:list};
 const tagOf=st=>st.topics.find(t=>t.includes('.'))||st.topics[0];
 function meta(st,s,showTag){
   return `<div class="meta"><b>${esc(st.source)}</b><span>${ago(st.ts)}</span>${showTag&&tagOf(st)&&tname(s,tagOf(st))?`<span class="tag">${esc(tname(s,tagOf(st)))}</span>`:''}</div>`;
@@ -146,7 +148,7 @@ function front(){
   $('#tools').hidden=true;
   const news=data.sections.filter(s=>s.type!=='liquipedia'), r=data.sections.find(s=>s.type==='liquipedia');
   const hot=data.trending&&data.trending.story, skip=st=>!hot||st.link!==hot.link;
-  $('#main').innerHTML=hero(data.trending)+`<div class="front">${news.map(s=>`<section><h2>${esc(s.title)} <a href="#${esc(s.id)}">See all</a></h2>${s.stories.filter(skip).slice(0,6).map((st,i)=>card(st,s,true,'h3',i?'thumb':'top')).join('')}</section>`).join('')}</div>`+
+  $('#main').innerHTML=hero(data.trending)+`<div class="front">${news.map(s=>`<section><h2>${esc(s.title)} <a href="#${esc(s.id)}">See all</a></h2>${photoFirst(s.stories.filter(skip)).slice(0,6).map((st,i)=>card(st,s,true,'h3',i?'thumb':'top')).join('')}</section>`).join('')}</div>`+
    (r?`<section class="rlband"><h2>${esc(r.title)}: next matches <a href="#${esc(r.id)}">Full schedule</a></h2><div class="rlgrid">${upcoming(r).slice(0,9).map(mrow).join('')||'<p class="empty">No C-Tier or higher matches scheduled right now.</p>'}</div></section>`:'');
 }
 const tierOk=(m,t)=>t==='all'||m.tier===t||(t==='B'&&m.tier==='B+');
@@ -200,7 +202,7 @@ function section(s){
   const list=s.stories.filter(st=>(want==='all'||st.topics.includes(want))&&(!q||(st.title+' '+st.source).toLowerCase().includes(q)));
   const table=lg!=='all'?standings(s,lg):'';
   if(!list.length){$('#main').innerHTML=table+'<p class="empty">No stories match right now.</p>';return}
-  const [a,...rest]=list;
+  const [a,...rest]=photoFirst(list);
   $('#main').innerHTML=table+`<div class="lead"><div>${card(a,s,true,'h2','top')}</div><div class="side">${rest.slice(0,4).map(st=>card(st,s,true,'h3','thumb')).join('')}</div></div><div class="grid">${rest.slice(4).map(st=>card(st,s,true,'h3','top')).join('')}</div>`;
 }
 function route(){

@@ -129,6 +129,8 @@ def item_image(it):
                 best = m.group(1)
                 break
     best = best.replace("&amp;", "&").strip()
+    # Ask for bigger versions where the outlet's image server allows it (BBC sends 240px thumbnails).
+    best = re.sub(r"(ichef\.bbci\.co\.uk/(?:ace/)?(?:standard|news|ws)/)\d+/", r"\g<1>976/", best)
     if best.startswith("//"):
         best = "https:" + best
     if best.startswith("http://"):

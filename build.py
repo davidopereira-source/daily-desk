@@ -192,6 +192,13 @@ def main():
                 for k in range(0, len(sites), 5):
                     q = "(%s) (%s)" % (g["q"], " OR ".join("site:" + x for x in sites[k:k + 5]))
                     jobs.append((sec["id"], tp["id"], gnews_url(q, g.get("lang", "en")), "Google News", g.get("lang", "en")))
+            # Leagues inside a sport: topic id "sport.league", counted under the sport too.
+            for lg in tp.get("leagues", []):
+                lid = tp["id"] + "." + lg["id"]
+                for g in lg.get("gnews", []):
+                    jobs.append((sec["id"], lid, gnews_url(g["q"], g.get("lang", "en")), "Google News", g.get("lang", "en")))
+                for r in lg.get("rss", []):
+                    jobs.append((sec["id"], lid, r["url"], r["name"], r.get("lang", "")))
         # Section-wide outlet feeds; topic is picked by keywords (None = "All" only).
         for r in sec.get("rss", []):
             jobs.append((sec["id"], None, r["url"], r["name"], r.get("lang", "")))
@@ -248,6 +255,9 @@ def main():
                 if i["source"] not in [o["source"] for o in outlets]:
                     outlets.append({"source": i["source"], "link": i["link"]})
             score = lead["w"] * (1 + 0.4 * math.log(len(outlets)))
+            for t_ in list(c["topics"]):
+                if "." in t_:
+                    c["topics"].add(t_.split(".")[0])
             stories.append({
                 "title": lead["title"], "link": lead["link"], "source": lead["source"],
                 "summary": lead["summary"], "ts": lead["ts"],
@@ -273,10 +283,16 @@ def main():
         for tp in sec["topics"]:
             for s in [s for s in stories if tp["id"] in s["topics"]][:10]:
                 add(s)
+            for lg in tp.get("leagues", []):
+                lid = tp["id"] + "." + lg["id"]
+                for s in [s for s in stories if lid in s["topics"]][:8]:
+                    add(s)
         keep.sort(key=lambda s: -s["score"])
         out["sections"].append({
             "id": sec["id"], "title": sec["title"],
-            "topics": [{"id": t["id"], "title": t["title"]} for t in sec["topics"]],
+            "topics": [dict({"id": t["id"], "title": t["title"]},
+                            **({"leagues": [{"id": t["id"] + "." + l["id"], "title": l["title"]} for l in t["leagues"]]} if t.get("leagues") else {}))
+                       for t in sec["topics"]],
             "stories": keep,
         })
 

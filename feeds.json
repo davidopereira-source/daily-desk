@@ -280,6 +280,138 @@
        "url": "https://feeds.bbci.co.uk/sport/football/rss.xml",
        "name": "BBC Sport"
       }
+     ],
+     "leagues": [
+      {
+       "id": "epl",
+       "title": "Premier League",
+       "gnews": [
+        {
+         "q": "\"Premier League\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "laliga",
+       "title": "La Liga",
+       "gnews": [
+        {
+         "q": "\"La Liga\" OR LaLiga -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "seriea",
+       "title": "Serie A",
+       "gnews": [
+        {
+         "q": "\"Serie A\" (Juventus OR Inter OR Milan OR Napoli OR Roma OR Atalanta OR Lazio) -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "bundesliga",
+       "title": "Bundesliga",
+       "gnews": [
+        {
+         "q": "Bundesliga -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "ligue1",
+       "title": "Ligue 1",
+       "gnews": [
+        {
+         "q": "\"Ligue 1\" OR PSG -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "brasileirao",
+       "title": "Brasileirão",
+       "gnews": [
+        {
+         "q": "Brasileirão OR \"Série A\" futebol -feminino -feminina",
+         "lang": "pt"
+        }
+       ]
+      },
+      {
+       "id": "mls",
+       "title": "MLS",
+       "gnews": [
+        {
+         "q": "MLS soccer OR \"Major League Soccer\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "ucl",
+       "title": "Champions League",
+       "gnews": [
+        {
+         "q": "\"Champions League\" UEFA -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "uel",
+       "title": "Europa and Conference League",
+       "gnews": [
+        {
+         "q": "\"Europa League\" OR \"Conference League\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "libertadores",
+       "title": "Libertadores and Sul-Americana",
+       "gnews": [
+        {
+         "q": "Libertadores OR Sul-Americana -feminino -feminina",
+         "lang": "pt"
+        }
+       ]
+      },
+      {
+       "id": "copadobrasil",
+       "title": "Copa do Brasil",
+       "gnews": [
+        {
+         "q": "\"Copa do Brasil\" -feminino -feminina",
+         "lang": "pt"
+        }
+       ]
+      },
+      {
+       "id": "cups",
+       "title": "FA Cup and other cups",
+       "gnews": [
+        {
+         "q": "\"FA Cup\" OR \"Carabao Cup\" OR \"Copa del Rey\" OR \"Coppa Italia\" OR \"DFB-Pokal\" OR \"Coupe de France\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "international",
+       "title": "World Cup and national teams",
+       "gnews": [
+        {
+         "q": "\"World Cup\" OR USMNT OR \"Seleção Brasileira\" OR \"Nations League\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      }
      ]
     },
     {
@@ -289,6 +421,38 @@
       {
        "q": "NFL OR \"college football\"",
        "lang": "en"
+      }
+     ],
+     "leagues": [
+      {
+       "id": "nfl",
+       "title": "NFL",
+       "gnews": [
+        {
+         "q": "NFL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "cfb",
+       "title": "College football",
+       "gnews": [
+        {
+         "q": "\"college football\" OR CFP OR \"College Football Playoff\"",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "cfl",
+       "title": "CFL",
+       "gnews": [
+        {
+         "q": "CFL football",
+         "lang": "en"
+        }
+       ]
       }
      ]
     },
@@ -300,6 +464,48 @@
        "q": "NBA OR \"men's college basketball\" OR EuroLeague",
        "lang": "en"
       }
+     ],
+     "leagues": [
+      {
+       "id": "nba",
+       "title": "NBA",
+       "gnews": [
+        {
+         "q": "NBA",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "ncaam",
+       "title": "Men's college basketball",
+       "gnews": [
+        {
+         "q": "\"men's college basketball\" OR \"March Madness\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "euroleague",
+       "title": "EuroLeague",
+       "gnews": [
+        {
+         "q": "EuroLeague basketball -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "nbb",
+       "title": "NBB (Brasil)",
+       "gnews": [
+        {
+         "q": "NBB basquete OR \"Novo Basquete Brasil\" -feminino -feminina",
+         "lang": "pt"
+        }
+       ]
+      }
      ]
     },
     {
@@ -309,6 +515,48 @@
       {
        "q": "MLB OR baseball -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
        "lang": "en"
+      }
+     ],
+     "leagues": [
+      {
+       "id": "mlb",
+       "title": "MLB",
+       "gnews": [
+        {
+         "q": "MLB",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "college",
+       "title": "College baseball",
+       "gnews": [
+        {
+         "q": "\"college baseball\" OR \"College World Series\"",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "asia",
+       "title": "NPB and KBO",
+       "gnews": [
+        {
+         "q": "NPB OR KBO baseball",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "wbc",
+       "title": "World Baseball Classic",
+       "gnews": [
+        {
+         "q": "\"World Baseball Classic\"",
+         "lang": "en"
+        }
+       ]
       }
      ]
     },
@@ -320,6 +568,38 @@
        "q": "NHL OR \"Stanley Cup\"",
        "lang": "en"
       }
+     ],
+     "leagues": [
+      {
+       "id": "nhl",
+       "title": "NHL",
+       "gnews": [
+        {
+         "q": "NHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "college",
+       "title": "College hockey",
+       "gnews": [
+        {
+         "q": "\"college hockey\" OR \"Frozen Four\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "intl",
+       "title": "International and KHL",
+       "gnews": [
+        {
+         "q": "IIHF OR KHL OR \"4 Nations\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      }
      ]
     },
     {
@@ -330,6 +610,38 @@
        "q": "ATP tennis OR \"Davis Cup\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
        "lang": "en"
       }
+     ],
+     "leagues": [
+      {
+       "id": "atp",
+       "title": "ATP Tour",
+       "gnews": [
+        {
+         "q": "ATP tennis -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "slams",
+       "title": "Grand Slams",
+       "gnews": [
+        {
+         "q": "\"Australian Open\" OR \"Roland Garros\" OR \"French Open\" OR Wimbledon OR \"US Open\" tennis -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "davis",
+       "title": "Davis Cup",
+       "gnews": [
+        {
+         "q": "\"Davis Cup\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      }
      ]
     },
     {
@@ -339,6 +651,48 @@
       {
        "q": "\"PGA Tour\" OR \"LIV Golf\" OR \"DP World Tour\" OR \"Ryder Cup\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
        "lang": "en"
+      }
+     ],
+     "leagues": [
+      {
+       "id": "pga",
+       "title": "PGA Tour",
+       "gnews": [
+        {
+         "q": "\"PGA Tour\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "liv",
+       "title": "LIV Golf",
+       "gnews": [
+        {
+         "q": "\"LIV Golf\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "dpwt",
+       "title": "DP World Tour",
+       "gnews": [
+        {
+         "q": "\"DP World Tour\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "majors",
+       "title": "Majors and Ryder Cup",
+       "gnews": [
+        {
+         "q": "Masters OR \"PGA Championship\" OR \"U.S. Open\" golf OR \"The Open\" OR \"Ryder Cup\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
       }
      ]
     },
@@ -356,6 +710,48 @@
        "url": "https://www.autosport.com/rss/f1/news/",
        "name": "Autosport"
       }
+     ],
+     "leagues": [
+      {
+       "id": "f1",
+       "title": "Formula 1",
+       "gnews": [
+        {
+         "q": "\"Formula 1\" OR F1 Grand Prix",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "nascar",
+       "title": "NASCAR",
+       "gnews": [
+        {
+         "q": "NASCAR",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "indycar",
+       "title": "IndyCar",
+       "gnews": [
+        {
+         "q": "IndyCar",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "motogp",
+       "title": "MotoGP",
+       "gnews": [
+        {
+         "q": "MotoGP",
+         "lang": "en"
+        }
+       ]
+      }
      ]
     },
     {
@@ -365,6 +761,38 @@
       {
        "q": "UFC OR boxing OR MMA -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
        "lang": "en"
+      }
+     ],
+     "leagues": [
+      {
+       "id": "ufc",
+       "title": "UFC",
+       "gnews": [
+        {
+         "q": "UFC -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "boxing",
+       "title": "Boxing",
+       "gnews": [
+        {
+         "q": "boxing heavyweight OR welterweight OR lightweight OR middleweight -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "pfl",
+       "title": "PFL and other MMA",
+       "gnews": [
+        {
+         "q": "PFL MMA OR \"ONE Championship\" OR Bellator -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+         "lang": "en"
+        }
+       ]
       }
      ]
     }
@@ -386,6 +814,68 @@
        "q": "\"Brasileirão Feminino\" OR \"futebol feminino\" OR \"seleção feminina\"",
        "lang": "pt"
       }
+     ],
+     "leagues": [
+      {
+       "id": "nwsl",
+       "title": "NWSL",
+       "gnews": [
+        {
+         "q": "NWSL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "wsl",
+       "title": "Women's Super League",
+       "gnews": [
+        {
+         "q": "\"Women's Super League\" OR WSL football",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "ligaf",
+       "title": "Liga F",
+       "gnews": [
+        {
+         "q": "\"Liga F\" OR \"Barcelona Femení\"",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "uwcl",
+       "title": "Women's Champions League",
+       "gnews": [
+        {
+         "q": "\"Women's Champions League\"",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "brfem",
+       "title": "Brasileirão Feminino",
+       "gnews": [
+        {
+         "q": "\"Brasileirão Feminino\" OR \"futebol feminino\"",
+         "lang": "pt"
+        }
+       ]
+      },
+      {
+       "id": "intl",
+       "title": "World Cup and national teams",
+       "gnews": [
+        {
+         "q": "\"Women's World Cup\" OR USWNT OR \"seleção feminina\"",
+         "lang": "en"
+        }
+       ]
+      }
      ]
     },
     {
@@ -395,6 +885,38 @@
       {
        "q": "WNBA OR \"women's college basketball\" OR \"Unrivaled\" basketball",
        "lang": "en"
+      }
+     ],
+     "leagues": [
+      {
+       "id": "wnba",
+       "title": "WNBA",
+       "gnews": [
+        {
+         "q": "WNBA",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "ncaaw",
+       "title": "Women's college basketball",
+       "gnews": [
+        {
+         "q": "\"women's college basketball\" OR \"women's March Madness\"",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "unrivaled",
+       "title": "Unrivaled",
+       "gnews": [
+        {
+         "q": "Unrivaled basketball",
+         "lang": "en"
+        }
+       ]
       }
      ]
     },
@@ -406,6 +928,38 @@
        "q": "WTA tennis OR \"Billie Jean King Cup\"",
        "lang": "en"
       }
+     ],
+     "leagues": [
+      {
+       "id": "wta",
+       "title": "WTA Tour",
+       "gnews": [
+        {
+         "q": "WTA tennis",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "slams",
+       "title": "Grand Slams",
+       "gnews": [
+        {
+         "q": "(\"Australian Open\" OR \"Roland Garros\" OR Wimbledon OR \"US Open\") women's",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "bjk",
+       "title": "Billie Jean King Cup",
+       "gnews": [
+        {
+         "q": "\"Billie Jean King Cup\"",
+         "lang": "en"
+        }
+       ]
+      }
      ]
     },
     {
@@ -415,6 +969,38 @@
       {
        "q": "LPGA OR \"women's golf\" OR \"Solheim Cup\"",
        "lang": "en"
+      }
+     ],
+     "leagues": [
+      {
+       "id": "lpga",
+       "title": "LPGA Tour",
+       "gnews": [
+        {
+         "q": "LPGA",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "let",
+       "title": "Ladies European Tour",
+       "gnews": [
+        {
+         "q": "\"Ladies European Tour\"",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "majors",
+       "title": "Majors and Solheim Cup",
+       "gnews": [
+        {
+         "q": "\"women's major\" golf OR \"Solheim Cup\" OR \"Women's PGA\" OR \"U.S. Women's Open\"",
+         "lang": "en"
+        }
+       ]
       }
      ]
     },
@@ -430,6 +1016,48 @@
        "q": "\"vôlei feminino\" OR \"Superliga feminina\"",
        "lang": "pt"
       }
+     ],
+     "leagues": [
+      {
+       "id": "pro",
+       "title": "US pro leagues",
+       "gnews": [
+        {
+         "q": "\"League One Volleyball\" OR LOVB OR \"Major League Volleyball\" OR \"Pro Volleyball Federation\"",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "ncaa",
+       "title": "College volleyball",
+       "gnews": [
+        {
+         "q": "\"NCAA volleyball\" OR \"women's volleyball\" college",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "superliga",
+       "title": "Superliga Feminina",
+       "gnews": [
+        {
+         "q": "\"Superliga feminina\" OR \"vôlei feminino\"",
+         "lang": "pt"
+        }
+       ]
+      },
+      {
+       "id": "intl",
+       "title": "International",
+       "gnews": [
+        {
+         "q": "\"Volleyball Nations League\" women OR \"women's volleyball\" world",
+         "lang": "en"
+        }
+       ]
+      }
      ]
     },
     {
@@ -439,6 +1067,28 @@
       {
        "q": "softball (college OR \"Athletes Unlimited\" OR AUSL OR NCAA)",
        "lang": "en"
+      }
+     ],
+     "leagues": [
+      {
+       "id": "ncaa",
+       "title": "College softball",
+       "gnews": [
+        {
+         "q": "\"college softball\" OR \"Women's College World Series\"",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "pro",
+       "title": "AUSL and Athletes Unlimited",
+       "gnews": [
+        {
+         "q": "AUSL softball OR \"Athletes Unlimited\" softball",
+         "lang": "en"
+        }
+       ]
       }
      ]
     },
@@ -450,6 +1100,38 @@
        "q": "PWHL OR \"women's hockey\"",
        "lang": "en"
       }
+     ],
+     "leagues": [
+      {
+       "id": "pwhl",
+       "title": "PWHL",
+       "gnews": [
+        {
+         "q": "PWHL",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "ncaa",
+       "title": "College hockey",
+       "gnews": [
+        {
+         "q": "\"women's college hockey\"",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "intl",
+       "title": "International",
+       "gnews": [
+        {
+         "q": "\"women's hockey\" IIHF OR Olympics",
+         "lang": "en"
+        }
+       ]
+      }
      ]
     },
     {
@@ -459,6 +1141,28 @@
       {
        "q": "\"women's boxing\" OR \"women's UFC\" OR \"women's MMA\" OR \"Katie Taylor\" OR \"Valentina Shevchenko\"",
        "lang": "en"
+      }
+     ],
+     "leagues": [
+      {
+       "id": "ufc",
+       "title": "UFC",
+       "gnews": [
+        {
+         "q": "\"women's\" UFC OR \"women's strawweight\" OR \"women's flyweight\" OR \"women's bantamweight\"",
+         "lang": "en"
+        }
+       ]
+      },
+      {
+       "id": "boxing",
+       "title": "Boxing",
+       "gnews": [
+        {
+         "q": "\"women's boxing\" OR \"Katie Taylor\" OR \"Claressa Shields\"",
+         "lang": "en"
+        }
+       ]
       }
      ]
     }

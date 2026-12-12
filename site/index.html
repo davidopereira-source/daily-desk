@@ -105,6 +105,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 .tk-live .tk-d{color:var(--red);font-weight:800}.tk-live{display:flex;align-items:center;gap:8px}
 .tk-h b{color:var(--red);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 .tk-h span{max-width:46ch;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.tk-track.still{animation:none}.tk-none{padding:9px 16px;color:var(--mute);white-space:nowrap}
 .tk-pause{flex:none;border:0;background:none;color:var(--mute);cursor:pointer;padding:0 0 0 10px;font:700 13px Archivo,sans-serif;min-width:44px}
 @media(prefers-reduced-motion:reduce){.tk-view{overflow-x:auto;mask-image:none}.tk-track{animation:none}.tk-track a.dup{display:none}.tk-pause{display:none}}
 @media(max-width:600px){.tk-h span{max-width:30ch}.tk-label b{display:none}}
@@ -306,6 +307,7 @@ function route(){
   if(!data)return;
   $('#q').placeholder=sec(id)?'Search headlines':'Search all headlines';
   const s=sec(id); !s?front():s.type==='liquipedia'?rlview(s):section(s);
+  tkRender();
 }
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=location.hash.slice(1);topic[id]=b.dataset.t;try{localStorage.setItem('dd-topic',JSON.stringify(topic))}catch(e){}route()});
 $('#chips2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;league[location.hash.slice(1)]=b.dataset.l;try{localStorage.setItem('dd-league',JSON.stringify(league))}catch(e){}route()});
@@ -325,24 +327,59 @@ function tkGame(g,dup){
   return `<a href="${safe(g.link)}" target="_blank" rel="noopener" data-g="${esc(g.lg+':'+g.id)}"${dup?' class="dup" tabindex="-1" aria-hidden="true"':''}><span class="tk-lg">${esc(g.lg)}</span>${tm(a)}${tm(b)}<span class="${g.state==='in'?'tk-live':''}">${g.state==='in'?'<i></i>':''}<span class="tk-d">${esc(tkWhen(g))}</span></span></a>`;
 }
 function tkHead(h,dup){
-  return `<a class="tk-h${dup?' dup':''}" href="${safe(h.link)}" target="_blank" rel="noopener"${dup?' tabindex="-1" aria-hidden="true"':''}><b>${esc(SECNAME[h.section]||'Top story')}</b><span>${esc(h.title)}</span><span class="tk-d">${esc(h.source)}</span></a>`;
+  return `<a class="tk-h${dup?' dup':''}" href="${safe(h.link)}" target="_blank" rel="noopener"${dup?' tabindex="-1" aria-hidden="true"':''}><b>${esc(h.tag||SECNAME[h.section]||'Top story')}</b><span>${esc(h.title)}</span><span class="tk-d">${esc(h.source)}</span></a>`;
 }
-function tkItems(){
-  const g=tk.games||[], live=g.filter(x=>x.state==='in'), pre=g.filter(x=>x.state==='pre').sort((x,y)=>x.ts-y.ts), post=g.filter(x=>x.state==='post').sort((x,y)=>y.ts-x.ts);
-  const games=[...live,...pre,...post].map(x=>['g',x]), heads=(tk.headlines||[]).map(x=>['h',x]);
+function tkMatch(m,dup){
+  const [a,b]=m.teams, now=Date.now()/1000, live=!m.finished&&m.ts<=now;
+  const tm=t=>`<span class="tk-t${m.finished?(t.win?' w':' l'):''}">${esc(t.name)}</span>${m.finished?`<span class="tk-s">${esc(t.score)}</span>`:''}`;
+  const when=live?'Live':m.finished?'Final':tkWhen({state:'pre',ts:m.ts});
+  return `<a href="${safe(m.link)}" target="_blank" rel="noopener"${dup?' class="dup" tabindex="-1" aria-hidden="true"':''}><span class="tk-lg">${esc(m.tier)}-Tier</span>${tm(a)}${tm(b)}<span class="${live?'tk-live':''}">${live?'<i></i>':''}<span class="tk-d">${esc(when)}</span></span></a>`;
+}
+// What the ticker covers follows the page: a sports tab shows only its games, then the chosen sport, then the chosen league.
+function tkScope(){
+  const id=location.hash.slice(1)||'front', s=data&&sec(id);
+  if(s&&s.type==='liquipedia'){
+    const t=topic[s.id]||'all', now=Date.now()/1000;
+    const ms=(s.matches||[]).filter(m=>tierOk(m,t)&&(m.finished?now-m.ts<36*3600:m.ts-now<48*3600&&m.ts>now-4*3600));
+    const live=ms.filter(m=>!m.finished&&m.ts<=now), pre=ms.filter(m=>!m.finished&&m.ts>now).sort((x,y)=>x.ts-y.ts), post=ms.filter(m=>m.finished).sort((x,y)=>y.ts-x.ts);
+    return {key:'rl:'+t,games:[...live,...pre,...post].slice(0,30).map(x=>['r',x]),heads:[],live:live.length>0,
+      none:`No ${t==='all'?'':t+'-Tier '}Rocket League matches in the next two days`};
+  }
+  const all=(tk&&tk.games)||[];
+  let games=all, heads=((tk&&tk.headlines)||[]), key=id, none='';
+  if(s&&(s.id==='msports'||s.id==='wsports')){
+    let cur=topic[s.id]||'all'; if(cur!=='all'&&!s.topics.some(t=>t.id===cur))cur='all';
+    const sport=s.topics.find(t=>t.id===cur), lgs=(sport&&sport.leagues)||[];
+    let lg=league[s.id]||'all'; if(!lgs.some(l=>l.id===lg))lg='all';
+    const want=lg!=='all'?lg:cur;
+    games=all.filter(g=>want==='all'?(g.dd||'').startsWith(s.id[0]+'-'):lg!=='all'?g.dd===lg:(g.dd||'').startsWith(cur+'.'));
+    const pool=s.stories.filter(st=>want==='all'||st.topics.includes(want)), fresh=pool.filter(st=>Date.now()/1000-st.ts<24*3600);
+    heads=(fresh.length>=3?fresh:pool).slice(0,6).map(st=>({...st,tag:tname(s,tagOf(st))||s.title}));
+    key=s.id+':'+want; none=`No ${want==='all'?s.title:tname(s,want)} games today or tomorrow`;
+  }
+  return {key,games:tkSort(games).map(x=>['g',x]),heads:heads.map(x=>['h',x]),live:games.some(g=>g.state==='in'),none};
+}
+function tkSort(g){
+  const live=g.filter(x=>x.state==='in'), pre=g.filter(x=>x.state==='pre').sort((x,y)=>x.ts-y.ts), post=g.filter(x=>x.state==='post').sort((x,y)=>y.ts-x.ts);
+  return [...live,...pre,...post];
+}
+function tkItems(sc){
   const out=[];let hi=0;
-  games.forEach((x,i)=>{out.push(x);if(i%5===4&&hi<heads.length)out.push(heads[hi++])});
-  while(hi<heads.length)out.push(heads[hi++]);
+  sc.games.forEach((x,i)=>{out.push(x);if(i%5===4&&hi<sc.heads.length)out.push(sc.heads[hi++])});
+  while(hi<sc.heads.length)out.push(sc.heads[hi++]);
   return out;
 }
-function tkRender(){
-  const items=tkItems(), el=$('#ticker');
-  if(!items.length){el.hidden=true;return}
-  const html=dup=>items.map(([k,x])=>k==='g'?tkGame(x,dup):tkHead(x,dup)).join('');
-  const track=$('#tk-track');
-  track.innerHTML=html(false)+html(true);
-  el.querySelector('.tk-label b').textContent=(tk.games||[]).some(g=>g.state==='in')?'Live':'Today';
+let tkKey='';
+function tkRender(force){
+  if(!tk&&!(data&&sec(location.hash.slice(1))?.type==='liquipedia'))return;
+  const sc=tkScope(); if(!force&&sc.key===tkKey)return; tkKey=sc.key;
+  const items=tkItems(sc), el=$('#ticker'), track=$('#tk-track');
+  el.querySelector('.tk-label b').textContent=sc.live?'Live':'Today';
   el.hidden=false;
+  if(!items.length){track.classList.add('still');track.innerHTML=`<span class="tk-none">${esc(sc.none||'Nothing on right now')}</span>`;return}
+  track.classList.remove('still');
+  const html=dup=>items.map(([k,x])=>k==='g'?tkGame(x,dup):k==='r'?tkMatch(x,dup):tkHead(x,dup)).join('');
+  track.innerHTML=html(false)+html(true);
   // Same reading speed however many items there are (about 60px a second).
   requestAnimationFrame(()=>track.style.setProperty('--tk-dur',Math.max(30,track.scrollWidth/2/60)+'s'));
 }
@@ -378,10 +415,10 @@ async function tkRefresh(){
 }
 setInterval(tkRefresh,60000);
 // Pick up new headlines and games from the site's own updates every 10 minutes.
-setInterval(()=>{if(location.protocol!=='file:'&&!document.hidden)fetch('news.json?v='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d){data=d;tk=d.ticker||null;if(tk)tkRender()}}).catch(()=>{})},600000);
+setInterval(()=>{if(location.protocol!=='file:'&&!document.hidden)fetch('news.json?v='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d){data=d;tk=d.ticker||null;tkRender(true)}}).catch(()=>{})},600000);
 function show(d){
   data=d;
-  tk=d.ticker||null; if(tk){tkRender();setTimeout(tkRefresh,3000)}
+  tk=d.ticker||null; if(tk)setTimeout(tkRefresh,3000)
   const t=new Date(d.generated*1000);
   $('#updated').textContent='Updated '+t.toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit',month:'short',day:'numeric'});
   route();

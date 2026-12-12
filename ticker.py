@@ -11,18 +11,29 @@ from datetime import datetime
 UA = "Mozilla/5.0 (compatible; DailyDesk/1.0; +https://github.com/davidopereira-source/daily-desk)"
 URL = "https://site.api.espn.com/apis/site/v2/sports/%s/scoreboard"
 
-# (short label shown in the ticker, ESPN path)
+# (short label shown in the ticker, ESPN path, the site's league id so each page shows only its own games)
 LEAGUES = [
-    ("NFL", "football/nfl"), ("NBA", "basketball/nba"), ("NHL", "hockey/nhl"), ("MLB", "baseball/mlb"),
-    ("EPL", "soccer/eng.1"), ("LaLiga", "soccer/esp.1"), ("Serie A", "soccer/ita.1"),
-    ("Bundesliga", "soccer/ger.1"), ("Ligue 1", "soccer/fra.1"), ("Brasileirão", "soccer/bra.1"),
-    ("UCL", "soccer/uefa.champions"), ("UEL", "soccer/uefa.europa"), ("Libertadores", "soccer/conmebol.libertadores"),
-    ("MLS", "soccer/usa.1"), ("CFB", "football/college-football"), ("NCAAM", "basketball/mens-college-basketball"),
-    ("WNBA", "basketball/wnba"), ("NCAAW", "basketball/womens-college-basketball"), ("NWSL", "soccer/usa.nwsl"),
-    ("WSL", "soccer/eng.w.1"), ("UWCL", "soccer/uefa.wchampions"), ("PWHL", "hockey/pwhl"),
+    ("NFL", "football/nfl", "m-football.nfl"), ("NBA", "basketball/nba", "m-basketball.nba"),
+    ("NHL", "hockey/nhl", "m-hockey.nhl"), ("MLB", "baseball/mlb", "m-baseball.mlb"),
+    ("EPL", "soccer/eng.1", "m-soccer.epl"), ("LaLiga", "soccer/esp.1", "m-soccer.laliga"),
+    ("Serie A", "soccer/ita.1", "m-soccer.seriea"), ("Bundesliga", "soccer/ger.1", "m-soccer.bundesliga"),
+    ("Ligue 1", "soccer/fra.1", "m-soccer.ligue1"), ("Brasileirão", "soccer/bra.1", "m-soccer.brasileirao"),
+    ("Copa do Brasil", "soccer/bra.copa_do_brazil", "m-soccer.copadobrasil"),
+    ("UCL", "soccer/uefa.champions", "m-soccer.ucl"), ("UEL", "soccer/uefa.europa", "m-soccer.uel"),
+    ("UECL", "soccer/uefa.europa.conf", "m-soccer.uel"),
+    ("Libertadores", "soccer/conmebol.libertadores", "m-soccer.libertadores"),
+    ("Sudamericana", "soccer/conmebol.sudamericana", "m-soccer.libertadores"),
+    ("FA Cup", "soccer/eng.fa", "m-soccer.cups"), ("Copa del Rey", "soccer/esp.copa_del_rey", "m-soccer.cups"),
+    ("MLS", "soccer/usa.1", "m-soccer.mls"), ("CFB", "football/college-football", "m-football.cfb"),
+    ("NCAAM", "basketball/mens-college-basketball", "m-basketball.ncaam"),
+    ("NCAA Hockey", "hockey/mens-college-hockey", "m-hockey.college"),
+    ("WNBA", "basketball/wnba", "w-basketball.wnba"), ("NCAAW", "basketball/womens-college-basketball", "w-basketball.ncaaw"),
+    ("NWSL", "soccer/usa.nwsl", "w-soccer.nwsl"), ("WSL", "soccer/eng.w.1", "w-soccer.wsl"),
+    ("Liga F", "soccer/esp.w.1", "w-soccer.ligaf"), ("UWCL", "soccer/uefa.wchampions", "w-soccer.uwcl"),
+    ("PWHL", "hockey/pwhl", "w-hockey.pwhl"), ("NCAA Volleyball", "volleyball/womens-college-volleyball", "w-volleyball.ncaa"),
 ]
 PER_LEAGUE = 12
-COLLEGE = {"CFB", "NCAAM", "NCAAW"}  # dozens of games a day: keep ranked teams' games only
+COLLEGE = {"CFB", "NCAAM", "NCAAW", "NCAA Hockey"}  # dozens of games a day: keep ranked teams' games only
 
 
 def get(url):
@@ -38,7 +49,7 @@ def ts_of(s):
         return 0
 
 
-def games_of(label, data):
+def games_of(label, data, dd=""):
     out = []
     for ev in data.get("events", []):
         comp = (ev.get("competitions") or [{}])[0]
@@ -58,7 +69,7 @@ def games_of(label, data):
             continue
         link = next((l.get("href") for l in ev.get("links", []) if "summary" in (l.get("rel") or []) or "gamecast" in (l.get("rel") or [])), "")
         link = link or next((l.get("href") for l in ev.get("links", []) if l.get("href", "").startswith("https://")), "")
-        out.append({"lg": label, "id": ev.get("id"), "state": st.get("state", "pre"), "ts": ts_of(ev.get("date", "")),
+        out.append({"lg": label, "dd": dd, "id": ev.get("id"), "state": st.get("state", "pre"), "ts": ts_of(ev.get("date", "")),
                     "detail": st.get("shortDetail", ""), "teams": teams,
                     "link": link if link.startswith("https://") else ""})
     return out
@@ -66,10 +77,10 @@ def games_of(label, data):
 
 def build():
     def one(lp):
-        label, path = lp
+        label, path, dd = lp
         try:
             data, cors = get(URL % path)
-            return label, path, games_of(label, data), cors
+            return label, path, games_of(label, data, dd), cors
         except Exception as e:
             print("  ticker failed:", label, str(e)[:100])
             return label, path, [], ""
@@ -86,5 +97,5 @@ def build():
     cors = any(c in ("*", "https://davidopereira-source.github.io") for _, _, _, c in res)
     print("ticker: %d games (%d live), browser refresh %s" % (
         len(games), sum(1 for g in games if g["state"] == "in"), "on" if cors else "off"))
-    return {"games": games, "leagues": [{"lg": l, "path": p} for l, p in LEAGUES], "live_refresh": cors,
+    return {"games": games, "leagues": [{"lg": l, "path": p} for l, p, _ in LEAGUES], "live_refresh": cors,
             "updated": int(now)}

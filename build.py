@@ -447,6 +447,12 @@ def main():
                 for s in [s for s in stories if lid in s["topics"]][:8]:
                     add(s)
         keep.sort(key=lambda s: -s["score"])
+        if os.environ.get("DEBUG_PHOTOS"):
+            for st in keep[:12]:
+                print("   dbg %s img=%s cands=%d %s | %s" % (sec["id"], bool(st["image"]), len(st["_cands"]), st["source"], st["title"][:60]))
+            dsts = [i for i in pool if "news.google.com" not in i["link"]][:5]
+            for i in dsts:
+                print("   dbg direct", i["source"], round(i["w"], 3), i["title"][:60])
         out["sections"].append({
             "id": sec["id"], "title": sec["title"],
             "topics": [dict({"id": t["id"], "title": t["title"]},

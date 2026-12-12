@@ -361,6 +361,9 @@ def main():
     with ThreadPoolExecutor(8) as ex:
         results = list(ex.map(run, jobs))
 
+    for j, items, err in results:
+        if "news.google.com" not in j[2] and not err:
+            print("  feed %-28s %3d items, %3d with photo" % (j[3][:28], len(items), sum(1 for i in items if i.get("image"))))
     table_data = standings_all()
     now = time.time()
     failed = [{"url": j[2], "error": err} for j, _, err in results if err]
@@ -383,6 +386,9 @@ def main():
                           w=trust_of(it["source"], trust) * 0.5 ** (age_h / 12))
                 pool.append(it)
         pool.sort(key=lambda i: -i["w"])
+        direct = [i for i in pool if "news.google.com" not in i["link"]]
+        print("  %s: %d items, %d from outlets' own feeds (%d with photo)" % (
+            sec["id"], len(pool), len(direct), sum(1 for i in direct if i.get("image"))))
 
         clusters = []
         for it in pool:

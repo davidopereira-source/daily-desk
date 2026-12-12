@@ -264,6 +264,7 @@ function tkRender(){
   const html=dup=>items.map(([k,x])=>k==='g'?tkGame(x,dup):tkHead(x,dup)).join('');
   const track=$('#tk-track');
   track.innerHTML=html(false)+html(true);
+  el.querySelector('.tk-label b').textContent=(tk.games||[]).some(g=>g.state==='in')?'Live':'Today';
   el.hidden=false;
   // Same reading speed however many items there are (about 60px a second).
   requestAnimationFrame(()=>track.style.setProperty('--tk-dur',Math.max(30,track.scrollWidth/2/60)+'s'));

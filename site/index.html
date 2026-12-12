@@ -315,6 +315,9 @@ $('#q').addEventListener('input',e=>{query=e.target.value;route()});
 addEventListener('hashchange',()=>{scrollTo(0,0);route()});
 // ---- Live ticker: scores (refreshed from ESPN while the page is open) and top headlines ----
 let tk=null;
+const COUNTRY={
+  us:{name:'U.S.',sport:'sports',lgs:['NFL','NBA','NHL','MLB','MLS','CFB','NCAAM','NCAA Hockey','WNBA','NCAAW','NWSL','PWHL','NCAA Volleyball']},
+  br:{name:'Brasil',sport:'esportes',lgs:['Brasileirão','Copa do Brasil','Libertadores','Sudamericana']}};
 const SECNAME={us:"U.S.",br:"Brasil",msports:"Men's sports",wsports:"Women's sports"};
 function tkWhen(g){
   if(g.state==='in')return g.detail||'Live';
@@ -356,6 +359,14 @@ function tkScope(){
     const pool=s.stories.filter(st=>want==='all'||st.topics.includes(want)), fresh=pool.filter(st=>Date.now()/1000-st.ts<24*3600);
     heads=(fresh.length>=3?fresh:pool).slice(0,6).map(st=>({...st,tag:tname(s,tagOf(st))||s.title}));
     key=s.id+':'+want; none=`No ${want==='all'?s.title:tname(s,want)} games today or tomorrow`;
+  }
+  if(s&&COUNTRY[s.id]){
+    // Country pages: that country's own stories, plus its leagues' games when sports are in view.
+    let cur=topic[s.id]||'all'; if(cur!=='all'&&!s.topics.some(t=>t.id===cur))cur='all';
+    const c=COUNTRY[s.id], pool=s.stories.filter(st=>cur==='all'||st.topics.includes(cur)), fresh=pool.filter(st=>Date.now()/1000-st.ts<24*3600);
+    games=cur==='all'||cur===c.sport?all.filter(g=>c.lgs.includes(g.lg)):[];
+    heads=(fresh.length>=4?fresh:pool).slice(0,games.length?6:12).map(st=>({...st,tag:tname(s,st.topics[0])||c.name}));
+    key=s.id+':'+cur; none=`No ${c.name} stories right now`;
   }
   return {key,games:tkSort(games).map(x=>['g',x]),heads:heads.map(x=>['h',x]),live:games.some(g=>g.state==='in'),none};
 }

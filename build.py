@@ -372,6 +372,33 @@ def pick_trending(out):
     return best
 
 
+def ticker_data(out):
+    """Scores for the scrolling strip, plus the biggest headlines of the last few hours."""
+    data = {"games": [], "leagues": [], "live_refresh": False}
+    if not os.environ.get("NEWS_FIXTURE"):
+        try:
+            import ticker
+            data = ticker.build()
+        except Exception as e:
+            print("  ticker failed:", str(e)[:150], file=sys.stderr)
+    now, heads = time.time(), []
+    for s_ in out["sections"]:
+        for st in s_.get("stories", [])[:15]:
+            if now - st["ts"] < 6 * 3600 and st["outlets"] >= 3:
+                heads.append((st["score"] * (1 + 0.5 * math.log(st["outlets"])), s_["id"], st))
+    heads.sort(key=lambda h: -h[0])
+    seen, data["headlines"] = set(), []
+    for _, sid, st in heads:
+        if st["link"] in seen:
+            continue
+        seen.add(st["link"])
+        data["headlines"].append({"title": st["title"], "link": st["link"], "source": st["source"],
+                                  "section": sid, "ts": st["ts"]})
+        if len(data["headlines"]) == 10:
+            break
+    return data
+
+
 def main():
     cfg = json.load(open(os.path.join(ROOT, "feeds.json"), encoding="utf-8"))
     trust = cfg["trusted_sources"]
@@ -518,6 +545,7 @@ def main():
 
     add_photos(out, photo_pool)
     out["trending"] = pick_trending(out)
+    out["ticker"] = ticker_data(out)
     for s_ in out["sections"]:
         for st in s_.get("stories", []):
             st.pop("_cands", None)

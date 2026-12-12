@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""Fetch free RSS feeds, rank stories, and write site/news.json.
+
+Standard library only. Run:  python3 build.py
+Ranking ("most interesting"):
+  score = source trust x recency x coverage
+  - source trust: 1.0 for major outlets, 0.85 for well-known ones, 0.6 otherwise
+  - recency: halves roughly every 12 hours
+  - coverage: stories carried by more distinct outlets rank higher
+Near-duplicate headlines are merged into one story that lists the other outlets.
+"""
+import json, math, os, re, shutil, subprocess, sys, time, unicodedata
+import urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+from email.utils import parsedate_to_datetime
+from datetime import datetime, timezone
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(ROOT, "site", "news.json")
+UA = "Mozilla/5.0 (compatible; personal-news-reader/1.0)"
+MAX_AGE_H = 72
+GN = {
+    "en": "hl=en-US&gl=US&ceid=US:en",
+    "pt": "hl=pt-BR&gl=BR&ceid=BR:pt-419",
+}
+STOP = set("""the a an and or of to in on for with at by from as is are was were be has have had
+it its this that after over into about new says said will can not but how why what who
+o a os as de da do das dos e em no na nos nas para por com um uma que se ao aos sobre diz apos
+contra mais sera foi sao tem pelo pela""".split())
+
+
+def gnews_url(q, lang):
+    return "https://news.google.com/rss/search?q=%s&%s" % (
+        urllib.parse.quote(q + " when:3d"), GN.get(lang, GN["en"]))
+
+
+def fetch(url):
+    fixture = os.environ.get("NEWS_FIXTURE")
+    if fixture:
+        with open(fixture, "rb") as f:
+            return f.read()
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/xml, */*"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.read()
+    except Exception:
+        # Python from python.org on macOS often lacks SSL certificates; the
+        # system curl uses the Mac's own certificate store, so try it instead.
+        if not shutil.which("curl"):
+            raise
+        return subprocess.run(["curl", "-sSfL", "--max-time", "20", "-A", UA, url],
+                              check=True, capture_output=True).stdout
+
+
+def text(el, *names):
+    for n in names:
+        x = el.find(n)
+        if x is not None and (x.text or "").strip():
+            return x.text.strip()
+    return ""
+
+
+def parse_date(s):
+    if not s:
+        return None
+    try:
+        d = parsedate_to_datetime(s)
+    except Exception:
+        try:
+            d = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        except Exception:
+            return None
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d.timestamp()
+
+
+def clean(s):
+    s = re.sub(r"<[^>]+>", " ", s or "")
+    s = s.replace("&nbsp;", " ").replace("&amp;", "&").replace("&quot;", '"').replace("&#39;", "'")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def parse_feed(raw, default_source):
+    root = ET.fromstring(raw)
+    atom = "{http://www.w3.org/2005/Atom}"
+    items = []
+    for it in root.iter("item"):
+        src_el = it.find("source")
+        source = (src_el.text or "").strip() if src_el is not None and src_el.text else default_source
+        title = clean(text(it, "title"))
+        if source and title.endswith(" - " + source):
+            title = title[: -len(" - " + source)]
+        items.append({
+            "title": title,
+            "link": text(it, "link"),
+            "source": source,
+            "summary": clean(text(it, "description"))[:280] if default_source != "Google News" else "",
+            "ts": parse_date(text(it, "pubDate", "{http://purl.org/dc/elements/1.1/}date")),
+        })
+    for it in root.iter(atom + "entry"):
+        link = it.find(atom + "link")
+        items.append({
+            "title": clean(text(it, atom + "title")),
+            "link": link.get("href", "") if link is not None else "",
+            "source": default_source,
+            "summary": clean(text(it, atom + "summary"))[:280],
+            "ts": parse_date(text(it, atom + "published", atom + "updated")),
+        })
+    return [i for i in items if i["title"] and i["link"].startswith("http")]
+
+
+def tokens(title):
+    t = unicodedata.normalize("NFKD", title.lower())
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    return {w for w in re.findall(r"[a-z0-9]+", t) if len(w) > 2 and w not in STOP}
+
+
+def trust_of(source, table):
+    for weight, names in table.items():
+        if source in names:
+            return float(weight)
+    low = source.lower()
+    for weight, names in table.items():
+        if any(n.lower() == low or (len(n) > 3 and n.lower() in low) for n in names):
+            return float(weight)
+    return 0.6
+
+
+def match_topic(text_, topics):
+    low = " " + text_.lower() + " "
+    best, hits = None, 0
+    for t in topics:
+        n = sum(1 for k in t.get("keywords", []) if k in low)
+        if n > hits:
+            best, hits = t["id"], n
+    return best
+
+
+def main():
+    cfg = json.load(open(os.path.join(ROOT, "feeds.json"), encoding="utf-8"))
+    trust = cfg["trusted_sources"]
+    jobs = []  # (section_id, topic_id, url, default_source, lang)
+    for sec in cfg["sections"]:
+        for tp in sec["topics"]:
+            for g in tp.get("gnews", []):
+                jobs.append((sec["id"], tp["id"], gnews_url(g["q"], g.get("lang", "en")), "Google News", g.get("lang", "en")))
+            for r in tp.get("rss", []):
+                jobs.append((sec["id"], tp["id"], r["url"], r["name"], r.get("lang", "")))
+            # Same search, limited to the section's big outlets (5 sites per query).
+            sites = sec.get("outlets", [])
+            for g in tp.get("gnews", [])[:1]:
+                for k in range(0, len(sites), 5):
+                    q = "(%s) (%s)" % (g["q"], " OR ".join("site:" + x for x in sites[k:k + 5]))
+                    jobs.append((sec["id"], tp["id"], gnews_url(q, g.get("lang", "en")), "Google News", g.get("lang", "en")))
+        # Section-wide outlet feeds; topic is picked by keywords (None = "All" only).
+        for r in sec.get("rss", []):
+            jobs.append((sec["id"], None, r["url"], r["name"], r.get("lang", "")))
+
+    def run(job):
+        try:
+            return job, parse_feed(fetch(job[2]), job[3]), None
+        except Exception as e:  # keep going if one feed is down
+            return job, [], str(e)[:120]
+
+    with ThreadPoolExecutor(8) as ex:
+        results = list(ex.map(run, jobs))
+
+    now = time.time()
+    failed = [{"url": j[2], "error": err} for j, _, err in results if err]
+    out = {"generated": int(now), "sections": [], "failed_feeds": len(failed)}
+    for sec in cfg["sections"]:
+        pool = []
+        for (sid, tid, _, _, lang), items, _ in results:
+            if sid != sec["id"]:
+                continue
+            for it in items:
+                ts = it["ts"] or now - 6 * 3600
+                age_h = max(0.0, (now - ts) / 3600)
+                if age_h > MAX_AGE_H:
+                    continue
+                topic_id = tid or match_topic(it["title"] + " " + it["summary"], sec["topics"])
+                it = dict(it, ts=int(ts), topic=topic_id, tok=tokens(it["title"]),
+                          w=trust_of(it["source"], trust) * 0.5 ** (age_h / 12))
+                pool.append(it)
+        pool.sort(key=lambda i: -i["w"])
+
+        clusters = []
+        for it in pool:
+            for c in clusters:
+                a, b = it["tok"], c["tok"]
+                shared = len(a & b)
+                if shared >= 3 and shared / len(a | b) >= 0.35:
+                    c["items"].append(it)
+                    if it["topic"]:
+                        c["topics"].add(it["topic"])
+                    break
+            else:
+                clusters.append({"tok": it["tok"], "items": [it], "topics": {it["topic"]} - {None}})
+
+        stories = []
+        for c in clusters:
+            lead = c["items"][0]
+            outlets = []
+            for i in c["items"]:
+                if i["source"] not in [o["source"] for o in outlets]:
+                    outlets.append({"source": i["source"], "link": i["link"]})
+            score = lead["w"] * (1 + 0.4 * math.log(len(outlets)))
+            stories.append({
+                "title": lead["title"], "link": lead["link"], "source": lead["source"],
+                "summary": lead["summary"], "ts": lead["ts"],
+                "topics": sorted(c["topics"]), "outlets": len(outlets),
+                "also": outlets[1:5], "score": round(score, 4),
+            })
+        stories.sort(key=lambda s: -s["score"])
+
+        # Diversity: soften repeats of the same outlet near the top.
+        seen, ranked = {}, []
+        for s in stories:
+            n = seen.get(s["source"], 0)
+            ranked.append((s["score"] * 0.85 ** n, s))
+            seen[s["source"]] = n + 1
+        stories = [s for _, s in sorted(ranked, key=lambda x: -x[0])]
+
+        keep, ids = [], set()
+        def add(s):
+            if id(s) not in ids:
+                ids.add(id(s)); keep.append(s)
+        for s in stories[:30]:
+            add(s)
+        for tp in sec["topics"]:
+            for s in [s for s in stories if tp["id"] in s["topics"]][:10]:
+                add(s)
+        keep.sort(key=lambda s: -s["score"])
+        out["sections"].append({
+            "id": sec["id"], "title": sec["title"],
+            "topics": [{"id": t["id"], "title": t["title"]} for t in sec["topics"]],
+            "stories": keep,
+        })
+
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    # news.js lets index.html work when opened straight from disk (file://).
+    with open(OUT[:-2], "w", encoding="utf-8") as f:
+        f.write("window.NEWS_DATA=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + ";")
+    total = sum(len(s["stories"]) for s in out["sections"])
+    print("wrote %d stories, %d/%d feeds failed" % (total, len(failed), len(jobs)))
+    for f_ in failed:
+        print("  failed:", f_["url"], f_["error"], file=sys.stderr)
+    if total == 0:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

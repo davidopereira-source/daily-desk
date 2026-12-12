@@ -1,0 +1,494 @@
+{
+ "_note": "Each topic pulls Google News searches (q + lang), the same search limited to the section's big outlets, and optional direct RSS feeds. Section-level rss feeds are sorted into topics by keywords. The build skips any feed that fails.",
+ "sections": [
+  {
+   "id": "us",
+   "title": "US government",
+   "topics": [
+    {
+     "id": "white-house",
+     "title": "White House",
+     "gnews": [
+      {
+       "q": "\"White House\" OR \"President Trump\"",
+       "lang": "en"
+      }
+     ],
+     "rss": [
+      {
+       "url": "https://www.whitehouse.gov/news/feed/",
+       "name": "The White House"
+      }
+     ],
+     "keywords": [
+      "white house",
+      "trump",
+      "president",
+      "executive order",
+      "administration",
+      "vance"
+     ]
+    },
+    {
+     "id": "congress",
+     "title": "Congress",
+     "gnews": [
+      {
+       "q": "Congress OR Senate OR \"House of Representatives\" bill",
+       "lang": "en"
+      }
+     ],
+     "rss": [
+      {
+       "url": "https://feeds.npr.org/1014/rss.xml",
+       "name": "NPR"
+      }
+     ],
+     "keywords": [
+      "congress",
+      "senate",
+      "house",
+      "speaker",
+      "lawmakers",
+      "bill",
+      "senator",
+      "representative",
+      "gop",
+      "democrats",
+      "republicans"
+     ]
+    },
+    {
+     "id": "courts",
+     "title": "Supreme Court and agencies",
+     "gnews": [
+      {
+       "q": "\"Supreme Court\" OR \"federal judge\" OR \"federal agency\"",
+       "lang": "en"
+      }
+     ],
+     "keywords": [
+      "supreme court",
+      "court",
+      "judge",
+      "justice department",
+      "doj",
+      "fbi",
+      "agency",
+      "fed ",
+      "federal reserve",
+      "pentagon",
+      "department"
+     ]
+    }
+   ],
+   "outlets": [
+    "cnn.com",
+    "apnews.com",
+    "reuters.com",
+    "nytimes.com",
+    "washingtonpost.com",
+    "nbcnews.com",
+    "cbsnews.com",
+    "abcnews.go.com",
+    "foxnews.com",
+    "politico.com",
+    "npr.org",
+    "axios.com",
+    "wsj.com",
+    "bloomberg.com",
+    "usatoday.com"
+   ],
+   "rss": [
+    {
+     "url": "http://rss.cnn.com/rss/cnn_allpolitics.rss",
+     "name": "CNN"
+    },
+    {
+     "url": "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml",
+     "name": "The New York Times"
+    },
+    {
+     "url": "https://feeds.washingtonpost.com/rss/politics",
+     "name": "The Washington Post"
+    },
+    {
+     "url": "https://moxie.foxnews.com/google-publisher/politics.xml",
+     "name": "Fox News"
+    },
+    {
+     "url": "https://feeds.nbcnews.com/nbcnews/public/politics",
+     "name": "NBC News"
+    },
+    {
+     "url": "https://www.cbsnews.com/latest/rss/politics",
+     "name": "CBS News"
+    },
+    {
+     "url": "https://abcnews.go.com/abcnews/politicsheadlines",
+     "name": "ABC News"
+    },
+    {
+     "url": "https://rss.politico.com/politics-news.xml",
+     "name": "Politico"
+    },
+    {
+     "url": "https://thehill.com/homenews/feed/",
+     "name": "The Hill"
+    },
+    {
+     "url": "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml",
+     "name": "BBC News"
+    },
+    {
+     "url": "https://www.theguardian.com/us-news/us-politics/rss",
+     "name": "The Guardian"
+    }
+   ]
+  },
+  {
+   "id": "br",
+   "title": "Brazil government",
+   "topics": [
+    {
+     "id": "planalto",
+     "title": "Presidência",
+     "gnews": [
+      {
+       "q": "Lula OR \"Palácio do Planalto\" OR \"presidente da República\"",
+       "lang": "pt"
+      }
+     ],
+     "rss": [
+      {
+       "url": "https://agenciabrasil.ebc.com.br/rss/politica/feed.xml",
+       "name": "Agência Brasil"
+      }
+     ],
+     "keywords": [
+      "lula",
+      "planalto",
+      "presidente",
+      "alckmin",
+      "governo"
+     ]
+    },
+    {
+     "id": "congresso",
+     "title": "Congresso",
+     "gnews": [
+      {
+       "q": "\"Câmara dos Deputados\" OR \"Senado Federal\" OR Congresso votação",
+       "lang": "pt"
+      }
+     ],
+     "rss": [
+      {
+       "url": "https://g1.globo.com/rss/g1/politica/",
+       "name": "g1"
+      }
+     ],
+     "keywords": [
+      "câmara",
+      "camara",
+      "senado",
+      "deputad",
+      "senador",
+      "congresso",
+      "motta",
+      "alcolumbre",
+      "pec",
+      "projeto de lei"
+     ]
+    },
+    {
+     "id": "stf",
+     "title": "STF e ministérios",
+     "gnews": [
+      {
+       "q": "STF OR ministro OR ministério governo federal",
+       "lang": "pt"
+      }
+     ],
+     "keywords": [
+      "stf",
+      "supremo",
+      "ministro",
+      "ministério",
+      "ministerio",
+      "moraes",
+      "pgr",
+      "tse",
+      "pf ",
+      "polícia federal"
+     ]
+    }
+   ],
+   "outlets": [
+    "g1.globo.com",
+    "folha.uol.com.br",
+    "estadao.com.br",
+    "oglobo.globo.com",
+    "cnnbrasil.com.br",
+    "uol.com.br",
+    "poder360.com.br",
+    "bbc.com/portuguese",
+    "metropoles.com",
+    "valor.globo.com",
+    "veja.abril.com.br",
+    "agenciabrasil.ebc.com.br"
+   ],
+   "rss": [
+    {
+     "url": "https://feeds.folha.uol.com.br/poder/rss091.xml",
+     "name": "Folha de S.Paulo"
+    },
+    {
+     "url": "https://www.cnnbrasil.com.br/politica/feed/",
+     "name": "CNN Brasil"
+    },
+    {
+     "url": "https://www.poder360.com.br/feed/",
+     "name": "Poder360"
+    },
+    {
+     "url": "https://feeds.bbci.co.uk/portuguese/rss.xml",
+     "name": "BBC News Brasil"
+    },
+    {
+     "url": "https://www.estadao.com.br/arc/outboundfeeds/feeds/rss/sections/politica/",
+     "name": "Estadão"
+    },
+    {
+     "url": "https://www.metropoles.com/feed",
+     "name": "Metrópoles"
+    },
+    {
+     "url": "https://www12.senado.leg.br/noticias/feed/todasnoticias",
+     "name": "Agência Senado"
+    },
+    {
+     "url": "https://www.camara.leg.br/noticias/rss/ultimas-noticias",
+     "name": "Agência Câmara"
+    }
+   ]
+  },
+  {
+   "id": "soccer",
+   "title": "Soccer",
+   "topics": [
+    {
+     "id": "premier-league",
+     "title": "Premier League",
+     "gnews": [
+      {
+       "q": "\"Premier League\"",
+       "lang": "en"
+      }
+     ],
+     "rss": [
+      {
+       "url": "https://feeds.bbci.co.uk/sport/football/premier-league/rss.xml",
+       "name": "BBC Sport"
+      }
+     ]
+    },
+    {
+     "id": "la-liga",
+     "title": "La Liga",
+     "gnews": [
+      {
+       "q": "\"La Liga\" OR LaLiga",
+       "lang": "en"
+      }
+     ]
+    },
+    {
+     "id": "serie-a",
+     "title": "Serie A",
+     "gnews": [
+      {
+       "q": "\"Serie A\" Italy OR Juventus OR Inter OR Milan OR Napoli",
+       "lang": "en"
+      }
+     ]
+    },
+    {
+     "id": "bundesliga",
+     "title": "Bundesliga",
+     "gnews": [
+      {
+       "q": "Bundesliga",
+       "lang": "en"
+      }
+     ]
+    },
+    {
+     "id": "ligue-1",
+     "title": "Ligue 1",
+     "gnews": [
+      {
+       "q": "\"Ligue 1\" OR PSG",
+       "lang": "en"
+      }
+     ]
+    },
+    {
+     "id": "brasileirao",
+     "title": "Brasileirão",
+     "gnews": [
+      {
+       "q": "Brasileirão OR \"Série A\" futebol",
+       "lang": "pt"
+      }
+     ],
+     "rss": [
+      {
+       "url": "https://ge.globo.com/rss/ge/futebol/brasileirao-serie-a/",
+       "name": "ge"
+      }
+     ]
+    },
+    {
+     "id": "champions-league",
+     "title": "Champions League",
+     "gnews": [
+      {
+       "q": "\"Champions League\" UEFA",
+       "lang": "en"
+      }
+     ]
+    },
+    {
+     "id": "europa-league",
+     "title": "Europa and Conference League",
+     "gnews": [
+      {
+       "q": "\"Europa League\" OR \"Conference League\"",
+       "lang": "en"
+      }
+     ]
+    },
+    {
+     "id": "libertadores",
+     "title": "Libertadores and Sudamericana",
+     "gnews": [
+      {
+       "q": "Libertadores OR Sul-Americana",
+       "lang": "pt"
+      }
+     ]
+    },
+    {
+     "id": "copa-do-brasil",
+     "title": "Copa do Brasil",
+     "gnews": [
+      {
+       "q": "\"Copa do Brasil\"",
+       "lang": "pt"
+      }
+     ]
+    },
+    {
+     "id": "domestic-cups",
+     "title": "FA Cup, Copa del Rey and other cups",
+     "gnews": [
+      {
+       "q": "\"FA Cup\" OR \"Carabao Cup\" OR \"Copa del Rey\" OR \"Coppa Italia\" OR \"DFB-Pokal\" OR \"Coupe de France\"",
+       "lang": "en"
+      }
+     ]
+    },
+    {
+     "id": "club-world-cup",
+     "title": "Club World Cup",
+     "gnews": [
+      {
+       "q": "\"Club World Cup\" OR \"Intercontinental Cup\" FIFA",
+       "lang": "en"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "trusted_sources": {
+  "1.0": [
+   "Reuters",
+   "Associated Press",
+   "AP News",
+   "BBC",
+   "BBC News",
+   "BBC Sport",
+   "NPR",
+   "PBS",
+   "The New York Times",
+   "The Washington Post",
+   "WSJ",
+   "The Wall Street Journal",
+   "Bloomberg",
+   "Financial Times",
+   "The Guardian",
+   "Politico",
+   "Axios",
+   "The White House",
+   "The White House (.gov)",
+   "Agência Brasil",
+   "g1",
+   "G1",
+   "Folha de S.Paulo",
+   "Folha",
+   "O Globo",
+   "Estadão",
+   "Valor Econômico",
+   "UOL",
+   "CNN Brasil",
+   "BBC News Brasil",
+   "ge",
+   "ge.globo",
+   "ESPN",
+   "ESPN Brasil",
+   "The Athletic",
+   "Sky Sports",
+   "UEFA",
+   "UEFA.com",
+   "FIFA",
+   "Marca",
+   "AS",
+   "Gazzetta dello Sport",
+   "Kicker",
+   "L'Équipe",
+   "Lance!",
+   "CONMEBOL",
+   "Agência Senado",
+   "Agência Câmara",
+   "Estadão",
+   "Poder360",
+   "CNN",
+   "CBS News",
+   "NBC News",
+   "ABC News",
+   "Fox News",
+   "The Hill",
+   "USA TODAY"
+  ],
+  "0.85": [
+   "Al Jazeera",
+   "Yahoo Sports",
+   "Yahoo News",
+   "Goal.com",
+   "Goal",
+   "Football Italia",
+   "Metrópoles",
+   "CartaCapital",
+   "Veja",
+   "Exame",
+   "InfoMoney",
+   "Terra",
+   "R7",
+   "Band",
+   "SBT News",
+   "Metrópoles"
+  ]
+ }
+}

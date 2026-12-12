@@ -372,6 +372,32 @@ def pick_trending(out):
     return best
 
 
+def pick_appealing(out, n=10, per_section=3):
+    """The Trending page: a short mix of the most appealing stories from every section.
+    Appeal = ranking score x how many outlets carry it, favoring fresh stories with a photo."""
+    now, cands = time.time(), []
+    hot = (out.get("trending") or {}).get("story") or {}
+    for s_ in out["sections"]:
+        for st in s_.get("stories", [])[:40]:
+            age_h = (now - st["ts"]) / 3600
+            if age_h > 36 or st["link"] == hot.get("link"):
+                continue
+            v = st["score"] * (1 + 0.6 * math.log(max(1, st["outlets"]))) * (1 if st.get("image") else 0.35)
+            cands.append((v, s_["id"], st))
+    cands.sort(key=lambda c: -c[0])
+    picks, count, seen = [], {}, set()
+    for v, sid, st in cands:
+        key = frozenset(tokens(st["title"]))
+        if count.get(sid, 0) >= per_section or st["link"] in seen or any(len(key & k) >= 4 for k in seen if isinstance(k, frozenset)):
+            continue
+        seen |= {st["link"], key}
+        count[sid] = count.get(sid, 0) + 1
+        picks.append({"section": sid, "story": st})
+        if len(picks) == n:
+            break
+    return picks
+
+
 def ticker_data(out):
     """Scores for the scrolling strip, plus the biggest headlines of the last few hours."""
     data = {"games": [], "leagues": [], "live_refresh": False}
@@ -546,6 +572,7 @@ def main():
     add_photos(out, photo_pool)
     out["trending"] = pick_trending(out)
     out["ticker"] = ticker_data(out)
+    out["picks"] = pick_appealing(out)
     for s_ in out["sections"]:
         for st in s_.get("stories", []):
             st.pop("_cands", None)

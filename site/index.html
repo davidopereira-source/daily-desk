@@ -65,6 +65,14 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 .front article:first-of-type h3{font-size:24px;line-height:1.1}
 .tag{font-size:12px;font-weight:700;color:var(--ink);background:var(--chip);padding:2px 8px;border-radius:10px}
 .empty{padding:40px 0;color:var(--mute)}
+.picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;padding-top:6px}
+.picks article{padding:18px 0;border-bottom:1px solid var(--line)}
+.picks article.big{grid-column:span 2}
+.picks article.big h3{font-size:26px;line-height:1.1}
+.picks article.big .pic{aspect-ratio:16/9}
+.picks-h{font-size:24px;margin:28px 0 0;padding-bottom:8px;border-bottom:3px solid var(--ink);font-stretch:110%}
+@media(max-width:1000px){.picks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.picks{grid-template-columns:minmax(0,1fr)}.picks article.big{grid-column:auto}.picks article.big h3{font-size:22px}}
 .withtable{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .withtable .stand{border-bottom:0;padding-bottom:0}
 .withtable .sgrid,.withtable .sgrid.small,.withtable .sgrid.one{grid-template-columns:minmax(0,1fr)}
@@ -136,7 +144,7 @@ footer{border-top:6px solid var(--ink);padding:18px 0 40px;color:var(--mute);fon
 <body>
 <header><div class="wrap mast"><h1>Daily Desk</h1><p id="updated">Loading the latest stories…</p></div></header>
 <nav><div class="wrap tabs" id="tabs">
-  <a href="#front">Front page</a><a href="#us">United State's</a><a href="#br">Brasil</a><a href="#msports">MSport's</a><a href="#wsports">WSport's</a><a href="#rl">RL Esports</a>
+  <a href="#front">Trending</a><a href="#us">United State's</a><a href="#br">Brasil</a><a href="#msports">MSport's</a><a href="#wsports">WSport's</a><a href="#rl">RL Esports</a>
 </div><div class="wrap ticker" id="ticker" hidden><span class="tk-label"><i></i><b>Live</b></span><div class="tk-view"><div class="tk-track" id="tk-track"></div></div><button type="button" class="tk-pause" id="tk-pause" aria-pressed="false">Pause</button></div></nav>
 <div class="wrap">
   <div class="tools" id="tools" hidden><div class="chips" id="chips"></div><input type="search" id="q" placeholder="Search headlines" aria-label="Search headlines"><div class="chips sub" id="chips2" hidden></div></div>
@@ -174,12 +182,22 @@ function card(st,s,tag,h='h3',look=''){
 function hero(t){
   if(!t||!t.story)return '';
   const st=t.story, s=sec(t.section); if(!s)return '';
-  return `<section class="hero" aria-label="Trending today">${pic(st)}<div><span class="hot">Trending today</span><div class="meta" style="margin-top:12px"><b>${esc(st.source)}</b><span>${ago(st.ts)}</span><span class="tag">${esc(s.title)}${tagOf(st)&&tname(s,tagOf(st))?' · '+esc(tname(s,tagOf(st))):''}</span></div><a href="${safe(st.link)}" target="_blank" rel="noopener"><h2>${esc(st.title)}</h2></a>${st.summary?`<p class="sum">${esc(st.summary)}</p>`:''}${also(st)}</div></section>`;
+  return `<section class="hero" aria-label="Trending today">${pic(st)}<div><span class="hot">Top story today</span><div class="meta" style="margin-top:12px"><b>${esc(st.source)}</b><span>${ago(st.ts)}</span><span class="tag">${esc(s.title)}${tagOf(st)&&tname(s,tagOf(st))?' · '+esc(tname(s,tagOf(st))):''}</span></div><a href="${safe(st.link)}" target="_blank" rel="noopener"><h2>${esc(st.title)}</h2></a>${st.summary?`<p class="sum">${esc(st.summary)}</p>`:''}${also(st)}</div></section>`;
 }
 function front(){
   $('#tools').hidden=true;
   const news=data.sections.filter(s=>s.type!=='liquipedia'), r=data.sections.find(s=>s.type==='liquipedia');
   const hot=data.trending&&data.trending.story, skip=st=>!hot||st.link!==hot.link;
+  if(data.picks&&data.picks.length){
+    // Trending: the story of the day plus a short, hand-picked-style mix from every section.
+    const pk=data.picks.map(p=>({p,s:sec(p.section)})).filter(x=>x.s);
+    const big=pk.filter(x=>x.p.story.image).slice(0,2), rest=pk.filter(x=>!big.includes(x));
+    const pcard=({p,s},isBig)=>{const st=p.story,t=tagOf(st),tn=t?tname(s,t):'';
+      return `<article${isBig?' class="big"':''}>${pic(st)}<div class="meta"><b>${esc(st.source)}</b><span>${ago(st.ts)}</span><span class="tag">${esc(s.title)}${tn?' · '+esc(tn):''}</span></div><a href="${safe(st.link)}" target="_blank" rel="noopener"><h3>${esc(st.title)}</h3></a>${isBig&&st.summary?`<p class="sum">${esc(st.summary)}</p>`:''}${also(st)}</article>`};
+    $('#main').innerHTML=hero(data.trending)+`<h2 class="picks-h">More trending</h2><div class="picks">${big.map(x=>pcard(x,true)).join('')}${rest.map(x=>pcard(x,false)).join('')}</div>`+
+     (r?`<section class="rlband"><h2>${esc(r.title)}: next matches <a href="#${esc(r.id)}">Full schedule</a></h2><div class="rlgrid">${upcoming(r).slice(0,9).map(mrow).join('')||'<p class="empty">No C-Tier or higher matches scheduled right now.</p>'}</div></section>`:'');
+    return;
+  }
   $('#main').innerHTML=hero(data.trending)+`<div class="front">${news.map(s=>`<section><h2>${esc(s.title)} <a href="#${esc(s.id)}">See all</a></h2>${photoFirst(s.stories.filter(skip)).slice(0,6).map((st,i)=>card(st,s,true,'h3',i?'thumb':'top')).join('')}</section>`).join('')}</div>`+
    (r?`<section class="rlband"><h2>${esc(r.title)}: next matches <a href="#${esc(r.id)}">Full schedule</a></h2><div class="rlgrid">${upcoming(r).slice(0,9).map(mrow).join('')||'<p class="empty">No C-Tier or higher matches scheduled right now.</p>'}</div></section>`:'');
 }

@@ -79,7 +79,6 @@ footer{border-top:6px solid var(--ink);padding:18px 0 40px;color:var(--mute);fon
   <main id="main"><p class="empty">Loading…</p></main>
 </div>
 <footer><div class="wrap">Headlines and links come from public RSS feeds, mostly Google News searches plus outlets' own feeds, refreshed every hour. Ranking favors stories that are recent, from established outlets, and covered by several outlets at once. Every headline links to the original publisher. Rocket League schedule data comes from <a href="https://liquipedia.net/rocketleague/Main_Page" style="text-decoration:underline">Liquipedia</a> under CC BY-SA 3.0.</div></footer>
-<script src="news.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -159,8 +158,12 @@ function show(d){
   route();
 }
 route();
-if(window.NEWS_DATA)show(window.NEWS_DATA);
-else fetch('news.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(show).catch(()=>{$('#main').innerHTML='<p class="empty">The news file has not been built yet. Run build.py, or wait for the hourly update.</p>';$('#updated').textContent=''});
+const fail=()=>{$('#main').innerHTML='<p class="empty">The news file has not been built yet. Run build.py, or wait for the hourly update.</p>';$('#updated').textContent=''};
+if(location.protocol==='file:'){
+  // Opened from disk: browsers block fetch there, so load news.js instead.
+  const sc=document.createElement('script');sc.src='news.js?v='+Date.now();
+  sc.onload=()=>window.NEWS_DATA?show(window.NEWS_DATA):fail();sc.onerror=fail;document.body.appendChild(sc);
+}else fetch('news.json?v='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(show).catch(fail);
 }
 </script>
 </body>

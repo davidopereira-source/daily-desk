@@ -1,0 +1,17 @@
+name: Probe liquipedia
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir out && cd out
+          UA="DailyDesk/1.0 (https://github.com/davidopereira-source/daily-desk)"
+          curl -sSL --compressed -A "$UA" "https://liquipedia.net/rocketleague/api.php?action=parse&page=Liquipedia:Matches&format=json&prop=text" -o matches.json
+          sleep 31
+          curl -sSL --compressed -A "$UA" "https://liquipedia.net/rocketleague/api.php?action=parse&page=Main_Page&format=json&prop=text" -o main.json
+          ls -la
+          git init -q -b probe && git add . && git -c user.name=probe -c user.email=probe@users.noreply.github.com commit -qm probe
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" probe

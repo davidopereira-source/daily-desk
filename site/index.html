@@ -65,6 +65,23 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 .front article:first-of-type h3{font-size:24px;line-height:1.1}
 .tag{font-size:12px;font-weight:700;color:var(--ink);background:var(--chip);padding:2px 8px;border-radius:10px}
 .empty{padding:40px 0;color:var(--mute)}
+.stand{padding:22px 0 8px;border-bottom:1px solid var(--line)}
+.stand>h2{font-size:24px;margin:0 0 2px;font-stretch:110%}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:8px 32px}
+.sgrid.one{grid-template-columns:minmax(0,760px)}
+.sgrid.small{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.sgrid h3{font-size:15px;margin:18px 0 4px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.scroll{overflow-x:auto}
+.st{font-size:14px;font-variant-numeric:tabular-nums}
+.st th,.st td{padding:8px 6px;text-align:right;white-space:nowrap;vertical-align:middle}
+.st th:nth-child(-n+2),.st td:nth-child(-n+2){text-align:left}
+.st td:first-child{width:2.6em;border-left:4px solid transparent;padding-left:8px;color:var(--mute);font-weight:700}
+.st td:nth-child(2){font-weight:700;max-width:15em;overflow:hidden;text-overflow:ellipsis;width:100%}
+.st td.pts{font-weight:800}
+.st tr:hover td{background:var(--chip)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin:10px 0 0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+@media(max-width:600px){.st{font-size:13px}.st td:nth-child(2){max-width:9.5em}}
 footer{border-top:6px solid var(--ink);padding:18px 0 40px;color:var(--mute);font-size:14px}
 @media(max-width:1100px){.front{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.front{grid-template-columns:minmax(0,1fr)}.lead{grid-template-columns:minmax(0,1fr)}.m{grid-template-columns:4.6em 2.4em minmax(0,1fr)}.m a{grid-column:3}}
@@ -81,7 +98,7 @@ footer{border-top:6px solid var(--ink);padding:18px 0 40px;color:var(--mute);fon
   <div class="tools" id="tools" hidden><div class="chips" id="chips"></div><input type="search" id="q" placeholder="Search headlines" aria-label="Search headlines"><div class="chips sub" id="chips2" hidden></div></div>
   <main id="main"><p class="empty">Loading…</p></main>
 </div>
-<footer><div class="wrap">Headlines and links come from public RSS feeds, mostly Google News searches plus outlets' own feeds, refreshed every hour. Ranking favors stories that are recent, from established outlets, and covered by several outlets at once. Every headline links to the original publisher. Rocket League schedule data comes from <a href="https://liquipedia.net/rocketleague/Main_Page" style="text-decoration:underline">Liquipedia</a> under CC BY-SA 3.0.</div></footer>
+<footer><div class="wrap">Headlines and links come from public RSS feeds, mostly Google News searches plus outlets' own feeds, refreshed about every 30 minutes. Ranking favors stories that are recent, from established outlets, and covered by several outlets at once. Every headline links to the original publisher. League tables come from ESPN's public scoreboard data. Rocket League schedule data comes from <a href="https://liquipedia.net/rocketleague/Main_Page" style="text-decoration:underline">Liquipedia</a> under CC BY-SA 3.0.</div></footer>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -136,6 +153,18 @@ function rlview(r){
    <h2>Recent results</h2>${byDay(done)||'<p class="empty">No recent results.</p>'}
    <p class="note">Data from <a href="${safe(r.source||'https://liquipedia.net/rocketleague/Main_Page')}" target="_blank" rel="noopener" style="text-decoration:underline">Liquipedia</a> (CC BY-SA 3.0).</p></div>`;
 }
+const hex=c=>/^#?[0-9a-f]{6}$/i.test(c||'')?'#'+c.replace('#',''):'';
+function standings(s,lg){
+  const t=(s.standings||{})[lg]; if(!t)return '';
+  const zones=new Map(), many=t.groups.length>1, small=t.groups.every(g=>g.rows.length<=8);
+  const tables=t.groups.map(g=>{
+    const last=g.cols.length-1, ptsLast=/^(Pts|Votes)$/.test(g.cols[last]);
+    return `<div>${many||t.groups.length===1&&g.name&&!/^standings$/i.test(g.name)?`<h3>${esc(g.name)}</h3>`:''}<div class="scroll"><table class="st"><thead><tr><th>#</th><th>${/Driver|Rider|Rankings|ATP|WTA|Weight|Pound/i.test(g.name+' '+lg)&&!/Constructor/i.test(g.name)?'Name':'Team'}</th>${g.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${g.rows.map(r=>{
+      const z=r.zone&&hex(r.zone.color); if(z&&r.zone.desc&&!zones.has(z))zones.set(z,r.zone.desc);
+      return `<tr><td${z?` style="border-left-color:${z}" title="${esc(r.zone.desc)}"`:''}>${esc(r.pos)}</td><td title="${esc(r.name)}">${esc(r.name)}</td>${r.vals.map((v,i)=>`<td${i===last&&ptsLast?' class="pts"':''}>${esc(v)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div></div>`}).join('');
+  const when=t.updated?new Date(t.updated*1000).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}):'';
+  return `<section class="stand"><h2>${esc(tname(s,lg))} standings</h2><p class="note">From ${esc(t.source||'ESPN')}${when?', updated '+esc(when):''}.${t.stale?' The newest table could not be loaded, so this is the last saved one.':''}</p><div class="sgrid${small?' small':''}${t.groups.length===1?' one':''}">${tables}</div>${zones.size?`<ul class="legend">${[...zones].map(([c,d])=>`<li><i style="background:${c}"></i>${esc(d)}</li>`).join('')}</ul>`:''}</section>`;
+}
 function section(s){
   $('#tools').hidden=false;
   let cur=topic[s.id]||'all'; if(cur!=='all'&&!s.topics.some(t=>t.id===cur))cur='all';
@@ -146,9 +175,10 @@ function section(s){
   c2.innerHTML=leagues.length?[{id:'all',title:'All '+sport.title.toLowerCase()}].concat(leagues).map(l=>`<button type="button" data-l="${esc(l.id)}" aria-pressed="${l.id===lg}">${esc(l.title)}</button>`).join(''):'';
   const want=lg!=='all'?lg:cur, q=query.toLowerCase();
   const list=s.stories.filter(st=>(want==='all'||st.topics.includes(want))&&(!q||(st.title+' '+st.source).toLowerCase().includes(q)));
-  if(!list.length){$('#main').innerHTML='<p class="empty">No stories match right now.</p>';return}
+  const table=lg!=='all'?standings(s,lg):'';
+  if(!list.length){$('#main').innerHTML=table+'<p class="empty">No stories match right now.</p>';return}
   const [a,...rest]=list;
-  $('#main').innerHTML=`<div class="lead"><div>${card(a,s,true,'h2')}</div><div class="side">${rest.slice(0,4).map(st=>card(st,s,true)).join('')}</div></div><div class="grid">${rest.slice(4).map(st=>card(st,s,true)).join('')}</div>`;
+  $('#main').innerHTML=table+`<div class="lead"><div>${card(a,s,true,'h2')}</div><div class="side">${rest.slice(0,4).map(st=>card(st,s,true)).join('')}</div></div><div class="grid">${rest.slice(4).map(st=>card(st,s,true)).join('')}</div>`;
 }
 function route(){
   const id=location.hash.slice(1)||'front';
@@ -167,7 +197,7 @@ function show(d){
   route();
 }
 route();
-const fail=()=>{$('#main').innerHTML='<p class="empty">The news file has not been built yet. Run build.py, or wait for the hourly update.</p>';$('#updated').textContent=''};
+const fail=()=>{$('#main').innerHTML='<p class="empty">The news file has not been built yet. Run build.py, or wait for the next update.</p>';$('#updated').textContent=''};
 if(location.protocol==='file:'){
   // Opened from disk: browsers block fetch there, so load news.js instead.
   const sc=document.createElement('script');sc.src='news.js?v='+Date.now();

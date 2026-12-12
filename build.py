@@ -155,6 +155,42 @@ def match_topic(text_, topics):
     return best
 
 
+_PREV = []
+
+
+def previous_data():
+    """The last published news.json (used when a live source fails)."""
+    if not _PREV:
+        _PREV.append({})
+        prev = os.environ.get("PREVIOUS_NEWS_URL")
+        if prev:
+            try:
+                _PREV[0] = json.loads(fetch(prev))
+            except Exception:
+                pass
+    return _PREV[0]
+
+
+def standings_all():
+    """League tables from ESPN; leagues that fail keep their last published table."""
+    if os.environ.get("NEWS_FIXTURE"):
+        return {}
+    try:
+        import standings
+        res = standings.build()
+    except Exception as e:
+        print("  standings failed:", str(e)[:150], file=sys.stderr)
+        res = {}
+    now = int(time.time())
+    for v in res.values():
+        v["updated"] = now
+    for s_ in previous_data().get("sections", []):
+        for k, v in (s_.get("standings") or {}).items():
+            if k not in res:
+                res[k] = dict(v, stale=True)
+    return res
+
+
 def liquipedia_section():
     """Rocket League schedule; on failure reuse the last published copy."""
     if os.environ.get("NEWS_FIXTURE"):
@@ -164,15 +200,9 @@ def liquipedia_section():
         return rl.build()
     except Exception as e:
         print("  liquipedia failed:", str(e)[:150], file=sys.stderr)
-        prev = os.environ.get("PREVIOUS_NEWS_URL")
-        if prev:
-            try:
-                old = json.loads(fetch(prev))
-                for s_ in old.get("sections", []):
-                    if s_.get("type") == "liquipedia":
-                        return dict(s_, stale=True)
-            except Exception:
-                pass
+        for s_ in previous_data().get("sections", []):
+            if s_.get("type") == "liquipedia":
+                return dict(s_, stale=True)
         return {"matches": [], "tournaments": [], "error": "Liquipedia could not be reached"}
 
 
@@ -212,6 +242,7 @@ def main():
     with ThreadPoolExecutor(8) as ex:
         results = list(ex.map(run, jobs))
 
+    table_data = standings_all()
     now = time.time()
     failed = [{"url": j[2], "error": err} for j, _, err in results if err]
     out = {"generated": int(now), "sections": [], "failed_feeds": len(failed)}
@@ -295,6 +326,10 @@ def main():
                        for t in sec["topics"]],
             "stories": keep,
         })
+        lids = {t["id"] + "." + l["id"] for t in sec["topics"] for l in t.get("leagues", [])}
+        tables = {k: v for k, v in table_data.items() if k in lids}
+        if tables:
+            out["sections"][-1]["standings"] = tables
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
@@ -306,6 +341,8 @@ def main():
     rl_ = next((s for s in out["sections"] if s.get("type") == "liquipedia"), None)
     if rl_ is not None:
         print("rocket league: %d matches, %d tournaments" % (len(rl_.get("matches", [])), len(rl_.get("tournaments", []))))
+    print("standings: %d leagues: %s" % (len(table_data), ", ".join(
+        "%s(%s)" % (k, "+".join(str(len(g["rows"])) for g in v["groups"]) + ("*" if v.get("stale") else "")) for k, v in sorted(table_data.items()))))
     print("wrote %d stories, %d/%d feeds failed" % (total, len(failed), len(jobs)))
     for f_ in failed:
         print("  failed:", f_["url"], f_["error"], file=sys.stderr)

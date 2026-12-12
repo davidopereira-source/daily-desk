@@ -96,6 +96,48 @@ def fix_entities(raw):
     return re.sub(rb"&([A-Za-z][A-Za-z0-9]*);", rep, raw)
 
 
+MRSS = "{http://search.yahoo.com/mrss/}"
+IMG_EXT = re.compile(r"\.(jpe?g|png|webp)(\?|$)", re.I)
+
+
+def item_image(it):
+    """Best photo an RSS/Atom item carries: media:content, thumbnail, enclosure, or an <img>."""
+    best, best_w = "", -1
+    for el in list(it.iter(MRSS + "content")) + list(it.iter(MRSS + "thumbnail")):
+        url = el.get("url", "")
+        kind = (el.get("medium") or el.get("type") or "").lower()
+        if not url or (kind and "image" not in kind) or (not kind and not IMG_EXT.search(url)):
+            continue
+        try:
+            w = int(el.get("width") or 0)
+        except ValueError:
+            w = 0
+        w += 10000 if el.tag == MRSS + "content" else 0
+        if w > best_w:
+            best, best_w = url, w
+    if not best:
+        for el in it.iter("enclosure"):
+            if "image" in (el.get("type") or "") or IMG_EXT.search(el.get("url", "")):
+                best = el.get("url", "")
+                break
+    if not best:
+        for name in ("description", "{http://purl.org/rss/1.0/modules/content/}encoded",
+                     "{http://www.w3.org/2005/Atom}content", "{http://www.w3.org/2005/Atom}summary"):
+            el = it.find(name)
+            m = re.search(r"<img[^>]+src=[\"']([^\"']+)", (el.text or "") if el is not None else "")
+            if m:
+                best = m.group(1)
+                break
+    best = best.replace("&amp;", "&").strip()
+    if best.startswith("//"):
+        best = "https:" + best
+    if best.startswith("http://"):
+        best = "https://" + best[7:]
+    if not best.startswith("https://") or re.search(r"logo|placeholder|pixel|1x1|spacer|feedburner|gravatar", best, re.I):
+        return ""
+    return best
+
+
 def parse_feed(raw, default_source):
     try:
         root = ET.fromstring(raw)
@@ -115,6 +157,7 @@ def parse_feed(raw, default_source):
             "source": source,
             "summary": clean(text(it, "description"))[:280] if default_source != "Google News" else "",
             "ts": parse_date(text(it, "pubDate", "{http://purl.org/dc/elements/1.1/}date")),
+            "image": item_image(it),
         })
     for it in root.iter(atom + "entry"):
         link = it.find(atom + "link")
@@ -124,6 +167,7 @@ def parse_feed(raw, default_source):
             "source": default_source,
             "summary": clean(text(it, atom + "summary"))[:280],
             "ts": parse_date(text(it, atom + "published", atom + "updated")),
+            "image": item_image(it),
         })
     return [i for i in items if i["title"] and i["link"].startswith("http")]
 
@@ -204,6 +248,81 @@ def liquipedia_section():
             if s_.get("type") == "liquipedia":
                 return dict(s_, stale=True)
         return {"matches": [], "tournaments": [], "error": "Liquipedia could not be reached"}
+
+
+IMG_BUDGET = 220  # new article pages looked up per run
+
+
+def add_photos(out):
+    """Give stories without a feed photo the publisher's preview image (cached across runs)."""
+    if os.environ.get("NEWS_FIXTURE"):
+        return
+    import images
+    cache = {}
+    prev = os.environ.get("PREVIOUS_NEWS_URL")
+    if prev:
+        try:
+            cache = json.loads(fetch(prev.rsplit("/", 1)[0] + "/images.json"))
+        except Exception:
+            pass
+    # Most visible stories first: section front, then each sport/topic and league.
+    order = []
+    for s_ in out["sections"]:
+        if s_.get("type") == "liquipedia":
+            continue
+        sts = s_["stories"]
+        order += sts[:8]
+        ids = [t["id"] for t in s_["topics"]] + [l["id"] for t in s_["topics"] for l in t.get("leagues", [])]
+        for tid in ids:
+            order += [st for st in sts if tid in st["topics"]][:5]
+        order += sts
+    todo, seen = [], set()
+    for st in order:
+        if st["image"] or id(st) in seen:
+            continue
+        seen.add(id(st))
+        for link in st["_cands"]:
+            if link in cache:
+                if cache[link]:
+                    st["image"] = cache[link]
+                    break
+            elif link not in todo and len(todo) < IMG_BUDGET:
+                todo.append(link)
+    def look(link):
+        try:
+            return link, images.find_image(link)
+        except Exception:
+            return link, ""
+    with ThreadPoolExecutor(10) as ex:
+        for link, img in ex.map(look, todo):
+            cache[link] = img
+    for st in order:
+        if not st["image"]:
+            st["image"] = next((cache[l] for l in st["_cands"] if cache.get(l)), "")
+    # Keep the cache from growing forever: only links still on the page, plus new hits.
+    live = {l for s_ in out["sections"] for st in s_.get("stories", []) for l in st.get("_cands", [])}
+    cache = {k: v for k, v in cache.items() if k in live}
+    with open(os.path.join(ROOT, "site", "images.json"), "w", encoding="utf-8") as f:
+        json.dump(cache, f, separators=(",", ":"))
+    n = sum(1 for s_ in out["sections"] for st in s_.get("stories", []) if st.get("image"))
+    t = sum(len(s_.get("stories", [])) for s_ in out["sections"])
+    front = [st for s_ in out["sections"] for st in s_.get("stories", [])[:6]]
+    print("photos: %d/%d stories (front columns %d/%d), %d new pages checked" % (
+        n, t, sum(1 for st in front if st.get("image")), len(front), len(todo)))
+
+
+def pick_trending(out):
+    """Today's most widely covered story with a photo, across the news sections."""
+    now = time.time()
+    best, best_v = None, -1
+    for s_ in out["sections"]:
+        for st in s_.get("stories", []):
+            if now - st["ts"] > 24 * 3600:
+                continue
+            v = st["score"] * (1 + 0.6 * math.log(max(1, st["outlets"]))) * (1 if st.get("image") else 0.3)
+            if v > best_v:
+                best, best_v = {"section": s_["id"], "story": st}, v
+    return best
 
 
 def main():
@@ -289,7 +408,10 @@ def main():
             for t_ in list(c["topics"]):
                 if "." in t_:
                     c["topics"].add(t_.split(".")[0])
+            pic = next((i["image"] for i in c["items"] if i.get("image")), "")
             stories.append({
+                "image": pic,
+                "_cands": [i["link"] for i in c["items"] if "news.google.com" not in i["link"]][:3],
                 "title": lead["title"], "link": lead["link"], "source": lead["source"],
                 "summary": lead["summary"], "ts": lead["ts"],
                 "topics": sorted(c["topics"]), "outlets": len(outlets),
@@ -330,6 +452,12 @@ def main():
         tables = {k: v for k, v in table_data.items() if k in lids}
         if tables:
             out["sections"][-1]["standings"] = tables
+
+    add_photos(out)
+    out["trending"] = pick_trending(out)
+    for s_ in out["sections"]:
+        for st in s_.get("stories", []):
+            st.pop("_cands", None)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:

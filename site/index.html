@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daily Desk</title>
-<meta name="claude:search" content="A free news front page that gathers the most-covered recent stories on US government and the White House, Brazil's government and presidency, and soccer across the top European leagues, the Brasileirão and the big cups. Readers switch sections, filter by league or topic and search headlines. Black and white newspaper look with red accents, like a news aggregator or headline digest.">
+<meta name="claude:search" content="A free news front page with four main sections: United States (politics, music, sports, Hollywood), Brasil (politics, music, sports, Brazilian film and TV), men's sports and women's sports by sport, plus a Rocket League esports schedule of C-Tier and higher matches and tournaments with local start times. Black and white newspaper look with red accents, like a news aggregator or headline digest.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
 <style>
@@ -39,7 +39,22 @@ h3{font-size:18px;line-height:1.25;margin:4px 0 6px;font-weight:700}
 .also{font-size:13px;color:var(--mute)}.also a{text-decoration:underline;text-underline-offset:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:0 28px}
 .grid article{padding:16px 0;border-bottom:1px solid var(--line)}
-.front{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;padding-top:22px}
+.front{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;padding-top:22px}
+.rlband{margin-top:36px;border-top:6px solid var(--ink);padding-top:14px}
+.rlband h2,.rlv h2{font-size:24px;margin:0 0 4px;font-stretch:110%;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.rlband h2 a{font-size:14px;color:var(--red)}
+.rlv h2{margin-top:28px;padding-bottom:8px;border-bottom:3px solid var(--ink)}
+.day{font-weight:800;font-size:15px;margin:18px 0 4px;color:var(--mute)}
+.m{display:grid;grid-template-columns:5.2em 2.4em minmax(0,1fr) minmax(0,.9fr);gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.m .t{font-weight:800;font-variant-numeric:tabular-nums}
+.m .vs{font-weight:700}.m .vs b{color:var(--red)}.m .vs .w{text-decoration:underline;text-underline-offset:3px}
+.m a{font-size:14px;color:var(--mute)}.m a:hover{text-decoration:underline}
+.live{color:var(--red);font-weight:800}
+.tier{display:inline-block;min-width:2.1em;text-align:center;font:800 13px Archivo,sans-serif;padding:3px 6px;border-radius:6px;background:var(--chip)}
+.tier.S{background:var(--red);color:#fff}.tier.A{background:var(--ink);color:var(--bg)}
+.rlgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 28px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:700}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
 .front section h2{font-size:24px;margin:0 0 6px;padding-bottom:8px;border-bottom:3px solid var(--ink);font-stretch:110%;display:flex;justify-content:space-between;align-items:baseline}
 .front section h2 a{font-size:14px;color:var(--red)}
 .front article{padding:12px 0;border-bottom:1px solid var(--line)}
@@ -47,20 +62,22 @@ h3{font-size:18px;line-height:1.25;margin:4px 0 6px;font-weight:700}
 .tag{font-size:12px;font-weight:700;color:var(--ink);background:var(--chip);padding:2px 8px;border-radius:10px}
 .empty{padding:40px 0;color:var(--mute)}
 footer{border-top:6px solid var(--ink);padding:18px 0 40px;color:var(--mute);font-size:14px}
-@media(max-width:900px){.front{grid-template-columns:minmax(0,1fr)}.lead{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.front{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.front{grid-template-columns:minmax(0,1fr)}.lead{grid-template-columns:minmax(0,1fr)}.m{grid-template-columns:4.6em 2.4em minmax(0,1fr)}.m a{grid-column:3}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mute)}}
 @media(prefers-reduced-motion:no-preference){a h3,a h2{transition:color .15s}}
 </style>
 </head>
 <body>
 <header><div class="wrap mast"><h1>Daily Desk</h1><p id="updated">Loading the latest stories…</p></div></header>
 <nav><div class="wrap tabs" id="tabs">
-  <a href="#front">Front page</a><a href="#us">US government</a><a href="#br">Brazil government</a><a href="#soccer">Soccer</a>
+  <a href="#front">Front page</a><a href="#us">United State's</a><a href="#br">Brasil</a><a href="#msports">MSport's</a><a href="#wsports">WSport's</a><a href="#rl">RL Esports</a>
 </div></nav>
 <div class="wrap">
   <div class="tools" id="tools" hidden><div class="chips" id="chips"></div><input type="search" id="q" placeholder="Search headlines" aria-label="Search headlines"></div>
   <main id="main"><p class="empty">Loading…</p></main>
 </div>
-<footer><div class="wrap">Headlines and links come from public RSS feeds, mostly Google News searches plus outlets' own feeds, refreshed every hour. Ranking favors stories that are recent, from established outlets, and covered by several outlets at once. Every headline links to the original publisher.</div></footer>
+<footer><div class="wrap">Headlines and links come from public RSS feeds, mostly Google News searches plus outlets' own feeds, refreshed every hour. Ranking favors stories that are recent, from established outlets, and covered by several outlets at once. Every headline links to the original publisher. Rocket League schedule data comes from <a href="https://liquipedia.net/rocketleague/Main_Page" style="text-decoration:underline">Liquipedia</a> under CC BY-SA 3.0.</div></footer>
 <script src="news.js"></script>
 <script>
 {
@@ -73,7 +90,7 @@ const ago=ts=>{const m=Math.max(1,Math.round((Date.now()/1000-ts)/60));return m<
 const sec=id=>data.sections.find(s=>s.id===id);
 const tname=(s,id)=>(s.topics.find(t=>t.id===id)||{}).title||'';
 function meta(st,s,showTag){
-  return `<div class="meta"><b>${esc(st.source)}</b><span>${ago(st.ts)}</span>${showTag&&st.topics[0]?`<span class="tag">${esc(tname(s,st.topics[0]))}</span>`:''}</div>`;
+  return `<div class="meta"><b>${esc(st.source)}</b><span>${ago(st.ts)}</span>${showTag&&st.topics[0]&&tname(s,st.topics[0])?`<span class="tag">${esc(tname(s,st.topics[0]))}</span>`:''}</div>`;
 }
 function also(st){
   if(!st.also.length)return '';
@@ -84,7 +101,36 @@ function card(st,s,tag,h='h3'){
 }
 function front(){
   $('#tools').hidden=true;
-  $('#main').innerHTML=`<div class="front">${data.sections.map(s=>`<section><h2>${esc(s.title)} <a href="#${esc(s.id)}">See all</a></h2>${s.stories.slice(0,7).map(st=>card(st,s,true)).join('')}</section>`).join('')}</div>`;
+  const news=data.sections.filter(s=>s.type!=='liquipedia'), r=data.sections.find(s=>s.type==='liquipedia');
+  $('#main').innerHTML=`<div class="front">${news.map(s=>`<section><h2>${esc(s.title)} <a href="#${esc(s.id)}">See all</a></h2>${s.stories.slice(0,6).map(st=>card(st,s,true)).join('')}</section>`).join('')}</div>`+
+   (r?`<section class="rlband"><h2>${esc(r.title)}: next matches <a href="#${esc(r.id)}">Full schedule</a></h2><div class="rlgrid">${upcoming(r).slice(0,9).map(mrow).join('')||'<p class="empty">No C-Tier or higher matches scheduled right now.</p>'}</div></section>`:'');
+}
+const tierOk=(m,t)=>t==='all'||m.tier===t||(t==='B'&&m.tier==='B+');
+const upcoming=r=>(r.matches||[]).filter(m=>!m.finished&&m.ts>Date.now()/1000-3*3600);
+const hm=ts=>new Date(ts*1000).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const dayname=ts=>new Date(ts*1000).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+function mrow(m){
+  const [a,b]=m.teams, now=Date.now()/1000;
+  const when=!m.finished&&m.ts<=now?'<span class="live">Live</span>':hm(m.ts);
+  const sc=m.finished?` <b>${esc(a.score)}–${esc(b.score)}</b> `:' vs ';
+  return `<div class="m"><span class="t">${when}</span><span class="tier ${esc(m.tier[0])}" title="Liquipedia ${esc(m.tier)}-Tier">${esc(m.tier)}</span><span class="vs"><span class="${a.win?'w':''}">${esc(a.name)}</span>${sc}<span class="${b.win?'w':''}">${esc(b.name)}</span></span><a href="${safe(m.link)}" target="_blank" rel="noopener">${esc(m.tournament)}</a></div>`;
+}
+function byDay(list){let out='',d='';for(const m of list){const k=dayname(m.ts);if(k!==d){d=k;out+=`<div class="day">${esc(k)}</div>`}out+=mrow(m)}return out}
+function rlview(r){
+  $('#tools').hidden=false;
+  const cur=topic[r.id]||'all';
+  $('#chips').innerHTML=[['all','All tiers'],['S','S-Tier'],['A','A-Tier'],['B','B-Tier'],['C','C-Tier']].map(([id,t])=>`<button type="button" data-t="${id}" aria-pressed="${id===cur}">${t}</button>`).join('');
+  const q=query.toLowerCase(), hit=m=>tierOk(m,cur)&&(!q||(m.tournament+' '+m.teams[0].name+' '+m.teams[1].name).toLowerCase().includes(q));
+  const up=upcoming(r).filter(hit), done=(r.matches||[]).filter(m=>m.finished).filter(hit).sort((x,y)=>y.ts-x.ts).slice(0,40);
+  const tours=(r.tournaments||[]).filter(t=>cur==='all'||t.tier===cur);
+  const order={ongoing:0,upcoming:1,completed:2};
+  tours.sort((x,y)=>(order[x.status]??3)-(order[y.status]??3));
+  $('#main').innerHTML=`<div class="rlv">
+   ${r.error?`<p class="note">${esc(r.error)}.</p>`:''}${r.stale?'<p class="note">Showing the last saved schedule because Liquipedia could not be reached on this update.</p>':''}
+   <h2>Upcoming and live</h2><p class="note">Times are shown in your own time zone. B+ means Liquipedia rates it B-Tier or higher.</p>${byDay(up)||'<p class="empty">No matches match right now.</p>'}
+   <h2>Tournaments</h2>${tours.length?`<table class="stack"><thead><tr><th>Tier</th><th>Tournament</th><th>Dates</th><th>Prize</th><th>Status</th></tr></thead><tbody>${tours.map(t=>`<tr><td data-l="Tier"><span class="tier ${esc(t.tier)}">${esc(t.tier)}</span></td><td data-l="Event"><a href="${safe(t.link)}" target="_blank" rel="noopener" style="font-weight:700">${esc(t.name)}</a>${t.kind&&t.kind!=='Tier'?` <span class="tag">${esc(t.kind)}</span>`:''}</td><td data-l="Dates">${esc(t.dates)}</td><td data-l="Prize">${esc(t.prize)}</td><td data-l="Status">${esc(t.status)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No tournaments in this tier right now.</p>'}
+   <h2>Recent results</h2>${byDay(done)||'<p class="empty">No recent results.</p>'}
+   <p class="note">Data from <a href="${safe(r.source||'https://liquipedia.net/rocketleague/Main_Page')}" target="_blank" rel="noopener" style="text-decoration:underline">Liquipedia</a> (CC BY-SA 3.0).</p></div>`;
 }
 function section(s){
   $('#tools').hidden=false;
@@ -100,7 +146,7 @@ function route(){
   const id=location.hash.slice(1)||'front';
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(!data)return;
-  const s=sec(id); s?section(s):front();
+  const s=sec(id); !s?front():s.type==='liquipedia'?rlview(s):section(s);
 }
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=location.hash.slice(1);topic[id]=b.dataset.t;try{localStorage.setItem('dd-topic',JSON.stringify(topic))}catch(e){}route()});
 $('#q').addEventListener('input',e=>{query=e.target.value;route()});

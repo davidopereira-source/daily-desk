@@ -155,18 +155,39 @@ def match_topic(text_, topics):
     return best
 
 
+def liquipedia_section():
+    """Rocket League schedule; on failure reuse the last published copy."""
+    if os.environ.get("NEWS_FIXTURE"):
+        return {"matches": [], "tournaments": [], "error": "skipped in test"}
+    try:
+        import rl
+        return rl.build()
+    except Exception as e:
+        print("  liquipedia failed:", str(e)[:150], file=sys.stderr)
+        prev = os.environ.get("PREVIOUS_NEWS_URL")
+        if prev:
+            try:
+                old = json.loads(fetch(prev))
+                for s_ in old.get("sections", []):
+                    if s_.get("type") == "liquipedia":
+                        return dict(s_, stale=True)
+            except Exception:
+                pass
+        return {"matches": [], "tournaments": [], "error": "Liquipedia could not be reached"}
+
+
 def main():
     cfg = json.load(open(os.path.join(ROOT, "feeds.json"), encoding="utf-8"))
     trust = cfg["trusted_sources"]
     jobs = []  # (section_id, topic_id, url, default_source, lang)
     for sec in cfg["sections"]:
-        for tp in sec["topics"]:
+        for tp in sec.get("topics", []):
             for g in tp.get("gnews", []):
                 jobs.append((sec["id"], tp["id"], gnews_url(g["q"], g.get("lang", "en")), "Google News", g.get("lang", "en")))
             for r in tp.get("rss", []):
                 jobs.append((sec["id"], tp["id"], r["url"], r["name"], r.get("lang", "")))
             # Same search, limited to the section's big outlets (5 sites per query).
-            sites = sec.get("outlets", [])
+            sites = tp.get("outlets", [])
             for g in tp.get("gnews", [])[:1]:
                 for k in range(0, len(sites), 5):
                     q = "(%s) (%s)" % (g["q"], " OR ".join("site:" + x for x in sites[k:k + 5]))
@@ -188,6 +209,9 @@ def main():
     failed = [{"url": j[2], "error": err} for j, _, err in results if err]
     out = {"generated": int(now), "sections": [], "failed_feeds": len(failed)}
     for sec in cfg["sections"]:
+        if sec.get("type") == "liquipedia":
+            out["sections"].append(dict(liquipedia_section(), id=sec["id"], title=sec["title"], type="liquipedia"))
+            continue
         pool = []
         for (sid, tid, _, _, lang), items, _ in results:
             if sid != sec["id"]:
@@ -262,7 +286,10 @@ def main():
     # news.js lets index.html work when opened straight from disk (file://).
     with open(OUT[:-2], "w", encoding="utf-8") as f:
         f.write("window.NEWS_DATA=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + ";")
-    total = sum(len(s["stories"]) for s in out["sections"])
+    total = sum(len(s.get("stories", [])) for s in out["sections"])
+    rl_ = next((s for s in out["sections"] if s.get("type") == "liquipedia"), None)
+    if rl_ is not None:
+        print("rocket league: %d matches, %d tournaments" % (len(rl_.get("matches", [])), len(rl_.get("tournaments", []))))
     print("wrote %d stories, %d/%d feeds failed" % (total, len(failed), len(jobs)))
     for f_ in failed:
         print("  failed:", f_["url"], f_["error"], file=sys.stderr)

@@ -1,11 +1,13 @@
 # Daily Desk: a free news front page
 
-Three sections, refreshed every hour from free public RSS feeds (no API keys, no paid services):
+Refreshed every hour from free public sources (no API keys, no paid services):
 
-- **US government**: White House, Congress, Supreme Court and agencies
-- **Brazil government**: Presidência, Congresso, STF e ministérios (mostly in Portuguese)
-- **Soccer**: Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Brasileirão, Champions League,
-  Europa and Conference League, Libertadores and Sudamericana, Copa do Brasil, domestic cups, Club World Cup
+- **United State's**: Politics, Music, Sports, Hollywood
+- **Brasil**: Politics, Music, Sports, Cabaceiras (Brazilian film, TV and novelas; Cabaceiras is the "Roliúde Nordestina")
+- **MSport's**: Soccer, Football (NFL), Basketball, Baseball, Hockey, Tennis, Golf, F1 and racing, UFC and boxing
+- **WSport's**: Soccer, Basketball, Tennis, Golf, Volleyball, Softball, Hockey, UFC and boxing
+- **RL Esports**: Rocket League matches and tournaments rated C-Tier or higher on Liquipedia, with start
+  times shown in the viewer's time zone (`rl.py`)
 
 ## How "most interesting" is decided
 

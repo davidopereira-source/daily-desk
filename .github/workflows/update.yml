@@ -24,6 +24,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 build.py
+        env:
+          PREVIOUS_NEWS_URL: https://davidopereira-source.github.io/daily-desk/news.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

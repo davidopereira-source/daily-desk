@@ -1,16 +1,33 @@
 {
- "_note": "Each topic pulls Google News searches (q + lang), the same search limited to the section's big outlets, and optional direct RSS feeds. Section-level rss feeds are sorted into topics by keywords. The build skips any feed that fails.",
+ "_note": "Each topic pulls Google News searches (q + lang), the same search limited to the topic's big outlets, and its own RSS feeds. The rl section is built from Liquipedia. The build skips any feed that fails.",
  "sections": [
   {
    "id": "us",
-   "title": "US government",
+   "title": "United State's",
    "topics": [
     {
-     "id": "white-house",
-     "title": "White House",
+     "id": "politics",
+     "title": "Politics",
+     "outlets": [
+      "cnn.com",
+      "apnews.com",
+      "reuters.com",
+      "nytimes.com",
+      "washingtonpost.com",
+      "nbcnews.com",
+      "cbsnews.com",
+      "abcnews.go.com",
+      "foxnews.com",
+      "politico.com",
+      "npr.org",
+      "axios.com",
+      "wsj.com",
+      "bloomberg.com",
+      "usatoday.com"
+     ],
      "gnews": [
       {
-       "q": "\"White House\" OR \"President Trump\"",
+       "q": "\"White House\" OR Congress OR Senate OR \"Supreme Court\" OR \"President Trump\"",
        "lang": "en"
       }
      ],
@@ -18,144 +35,151 @@
       {
        "url": "https://www.whitehouse.gov/news/feed/",
        "name": "The White House"
+      },
+      {
+       "url": "https://feeds.npr.org/1014/rss.xml",
+       "name": "NPR"
+      },
+      {
+       "url": "http://rss.cnn.com/rss/cnn_allpolitics.rss",
+       "name": "CNN"
+      },
+      {
+       "url": "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml",
+       "name": "The New York Times"
+      },
+      {
+       "url": "https://feeds.washingtonpost.com/rss/politics",
+       "name": "The Washington Post"
+      },
+      {
+       "url": "https://moxie.foxnews.com/google-publisher/politics.xml",
+       "name": "Fox News"
+      },
+      {
+       "url": "https://feeds.nbcnews.com/nbcnews/public/politics",
+       "name": "NBC News"
+      },
+      {
+       "url": "https://www.cbsnews.com/latest/rss/politics",
+       "name": "CBS News"
+      },
+      {
+       "url": "https://abcnews.go.com/abcnews/politicsheadlines",
+       "name": "ABC News"
+      },
+      {
+       "url": "https://rss.politico.com/politics-news.xml",
+       "name": "Politico"
+      },
+      {
+       "url": "https://thehill.com/homenews/feed/",
+       "name": "The Hill"
+      },
+      {
+       "url": "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml",
+       "name": "BBC News"
+      },
+      {
+       "url": "https://www.theguardian.com/us-news/us-politics/rss",
+       "name": "The Guardian"
       }
-     ],
-     "keywords": [
-      "white house",
-      "trump",
-      "president",
-      "executive order",
-      "administration",
-      "vance"
      ]
     },
     {
-     "id": "congress",
-     "title": "Congress",
+     "id": "music",
+     "title": "Music",
      "gnews": [
       {
-       "q": "Congress OR Senate OR \"House of Representatives\" bill",
+       "q": "music (album OR single OR tour OR Billboard OR Grammy OR concert)",
        "lang": "en"
       }
      ],
      "rss": [
       {
-       "url": "https://feeds.npr.org/1014/rss.xml",
-       "name": "NPR"
+       "url": "https://www.billboard.com/feed/",
+       "name": "Billboard"
+      },
+      {
+       "url": "https://www.rollingstone.com/music/feed/",
+       "name": "Rolling Stone"
+      },
+      {
+       "url": "https://pitchfork.com/feed/feed-news/rss",
+       "name": "Pitchfork"
       }
-     ],
-     "keywords": [
-      "congress",
-      "senate",
-      "house",
-      "speaker",
-      "lawmakers",
-      "bill",
-      "senator",
-      "representative",
-      "gop",
-      "democrats",
-      "republicans"
      ]
     },
     {
-     "id": "courts",
-     "title": "Supreme Court and agencies",
+     "id": "sports",
+     "title": "Sports",
      "gnews": [
       {
-       "q": "\"Supreme Court\" OR \"federal judge\" OR \"federal agency\"",
+       "q": "NFL OR NBA OR MLB OR NHL OR \"college football\" OR \"college basketball\" OR MLS",
        "lang": "en"
       }
      ],
-     "keywords": [
-      "supreme court",
-      "court",
-      "judge",
-      "justice department",
-      "doj",
-      "fbi",
-      "agency",
-      "fed ",
-      "federal reserve",
-      "pentagon",
-      "department"
+     "rss": [
+      {
+       "url": "https://www.espn.com/espn/rss/news",
+       "name": "ESPN"
+      },
+      {
+       "url": "https://www.cbssports.com/rss/headlines/",
+       "name": "CBS Sports"
+      }
      ]
-    }
-   ],
-   "outlets": [
-    "cnn.com",
-    "apnews.com",
-    "reuters.com",
-    "nytimes.com",
-    "washingtonpost.com",
-    "nbcnews.com",
-    "cbsnews.com",
-    "abcnews.go.com",
-    "foxnews.com",
-    "politico.com",
-    "npr.org",
-    "axios.com",
-    "wsj.com",
-    "bloomberg.com",
-    "usatoday.com"
-   ],
-   "rss": [
-    {
-     "url": "http://rss.cnn.com/rss/cnn_allpolitics.rss",
-     "name": "CNN"
     },
     {
-     "url": "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml",
-     "name": "The New York Times"
-    },
-    {
-     "url": "https://feeds.washingtonpost.com/rss/politics",
-     "name": "The Washington Post"
-    },
-    {
-     "url": "https://moxie.foxnews.com/google-publisher/politics.xml",
-     "name": "Fox News"
-    },
-    {
-     "url": "https://feeds.nbcnews.com/nbcnews/public/politics",
-     "name": "NBC News"
-    },
-    {
-     "url": "https://www.cbsnews.com/latest/rss/politics",
-     "name": "CBS News"
-    },
-    {
-     "url": "https://abcnews.go.com/abcnews/politicsheadlines",
-     "name": "ABC News"
-    },
-    {
-     "url": "https://rss.politico.com/politics-news.xml",
-     "name": "Politico"
-    },
-    {
-     "url": "https://thehill.com/homenews/feed/",
-     "name": "The Hill"
-    },
-    {
-     "url": "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml",
-     "name": "BBC News"
-    },
-    {
-     "url": "https://www.theguardian.com/us-news/us-politics/rss",
-     "name": "The Guardian"
+     "id": "hollywood",
+     "title": "Hollywood",
+     "gnews": [
+      {
+       "q": "Hollywood OR \"box office\" OR Oscars OR Netflix OR \"new movie\" OR celebrity",
+       "lang": "en"
+      }
+     ],
+     "rss": [
+      {
+       "url": "https://variety.com/feed/",
+       "name": "Variety"
+      },
+      {
+       "url": "https://www.hollywoodreporter.com/feed/",
+       "name": "The Hollywood Reporter"
+      },
+      {
+       "url": "https://deadline.com/feed/",
+       "name": "Deadline"
+      }
+     ]
     }
    ]
   },
   {
    "id": "br",
-   "title": "Brazil government",
+   "title": "Brasil",
    "topics": [
     {
-     "id": "planalto",
-     "title": "Presidência",
+     "id": "politica",
+     "title": "Politics",
+     "outlets": [
+      "g1.globo.com",
+      "folha.uol.com.br",
+      "estadao.com.br",
+      "oglobo.globo.com",
+      "cnnbrasil.com.br",
+      "uol.com.br",
+      "poder360.com.br",
+      "bbc.com/portuguese",
+      "metropoles.com",
+      "valor.globo.com",
+      "veja.abril.com.br",
+      "agenciabrasil.ebc.com.br"
+     ],
      "gnews": [
       {
-       "q": "Lula OR \"Palácio do Planalto\" OR \"presidente da República\"",
+       "q": "Lula OR Planalto OR \"Câmara dos Deputados\" OR \"Senado Federal\" OR STF OR ministro",
        "lang": "pt"
       }
      ],
@@ -163,249 +187,315 @@
       {
        "url": "https://agenciabrasil.ebc.com.br/rss/politica/feed.xml",
        "name": "Agência Brasil"
-      }
-     ],
-     "keywords": [
-      "lula",
-      "planalto",
-      "presidente",
-      "alckmin",
-      "governo"
-     ]
-    },
-    {
-     "id": "congresso",
-     "title": "Congresso",
-     "gnews": [
-      {
-       "q": "\"Câmara dos Deputados\" OR \"Senado Federal\" OR Congresso votação",
-       "lang": "pt"
-      }
-     ],
-     "rss": [
+      },
       {
        "url": "https://g1.globo.com/rss/g1/politica/",
        "name": "g1"
-      }
-     ],
-     "keywords": [
-      "câmara",
-      "camara",
-      "senado",
-      "deputad",
-      "senador",
-      "congresso",
-      "motta",
-      "alcolumbre",
-      "pec",
-      "projeto de lei"
-     ]
-    },
-    {
-     "id": "stf",
-     "title": "STF e ministérios",
-     "gnews": [
+      },
       {
-       "q": "STF OR ministro OR ministério governo federal",
-       "lang": "pt"
-      }
-     ],
-     "keywords": [
-      "stf",
-      "supremo",
-      "ministro",
-      "ministério",
-      "ministerio",
-      "moraes",
-      "pgr",
-      "tse",
-      "pf ",
-      "polícia federal"
-     ]
-    }
-   ],
-   "outlets": [
-    "g1.globo.com",
-    "folha.uol.com.br",
-    "estadao.com.br",
-    "oglobo.globo.com",
-    "cnnbrasil.com.br",
-    "uol.com.br",
-    "poder360.com.br",
-    "bbc.com/portuguese",
-    "metropoles.com",
-    "valor.globo.com",
-    "veja.abril.com.br",
-    "agenciabrasil.ebc.com.br"
-   ],
-   "rss": [
-    {
-     "url": "https://feeds.folha.uol.com.br/poder/rss091.xml",
-     "name": "Folha de S.Paulo"
-    },
-    {
-     "url": "https://www.poder360.com.br/feed/",
-     "name": "Poder360"
-    },
-    {
-     "url": "https://feeds.bbci.co.uk/portuguese/rss.xml",
-     "name": "BBC News Brasil"
-    },
-    {
-     "url": "https://www.estadao.com.br/arc/outboundfeeds/feeds/rss/sections/politica/",
-     "name": "Estadão"
-    },
-    {
-     "url": "https://www.metropoles.com/feed",
-     "name": "Metrópoles"
-    },
-    {
-     "url": "https://www12.senado.leg.br/noticias/feed/todasnoticias",
-     "name": "Agência Senado"
-    },
-    {
-     "url": "https://www.camara.leg.br/noticias/rss/ultimas-noticias",
-     "name": "Agência Câmara"
-    }
-   ]
-  },
-  {
-   "id": "soccer",
-   "title": "Soccer",
-   "topics": [
-    {
-     "id": "premier-league",
-     "title": "Premier League",
-     "gnews": [
+       "url": "https://feeds.folha.uol.com.br/poder/rss091.xml",
+       "name": "Folha de S.Paulo"
+      },
       {
-       "q": "\"Premier League\"",
-       "lang": "en"
-      }
-     ],
-     "rss": [
+       "url": "https://www.poder360.com.br/feed/",
+       "name": "Poder360"
+      },
       {
-       "url": "https://feeds.bbci.co.uk/sport/football/premier-league/rss.xml",
-       "name": "BBC Sport"
+       "url": "https://feeds.bbci.co.uk/portuguese/rss.xml",
+       "name": "BBC News Brasil"
+      },
+      {
+       "url": "https://www.estadao.com.br/arc/outboundfeeds/feeds/rss/sections/politica/",
+       "name": "Estadão"
+      },
+      {
+       "url": "https://www.metropoles.com/feed",
+       "name": "Metrópoles"
+      },
+      {
+       "url": "https://www.camara.leg.br/noticias/rss/ultimas-noticias",
+       "name": "Agência Câmara"
       }
      ]
     },
     {
-     "id": "la-liga",
-     "title": "La Liga",
+     "id": "musica",
+     "title": "Music",
      "gnews": [
       {
-       "q": "\"La Liga\" OR LaLiga",
-       "lang": "en"
-      }
-     ]
-    },
-    {
-     "id": "serie-a",
-     "title": "Serie A",
-     "gnews": [
-      {
-       "q": "\"Serie A\" Italy OR Juventus OR Inter OR Milan OR Napoli",
-       "lang": "en"
-      }
-     ]
-    },
-    {
-     "id": "bundesliga",
-     "title": "Bundesliga",
-     "gnews": [
-      {
-       "q": "Bundesliga",
-       "lang": "en"
-      }
-     ]
-    },
-    {
-     "id": "ligue-1",
-     "title": "Ligue 1",
-     "gnews": [
-      {
-       "q": "\"Ligue 1\" OR PSG",
-       "lang": "en"
-      }
-     ]
-    },
-    {
-     "id": "brasileirao",
-     "title": "Brasileirão",
-     "gnews": [
-      {
-       "q": "Brasileirão OR \"Série A\" futebol",
+       "q": "música (cantor OR cantora OR show OR álbum OR sertanejo OR funk OR MPB OR turnê)",
        "lang": "pt"
       }
      ],
      "rss": [
       {
-       "url": "https://ge.globo.com/rss/ge/futebol/brasileirao-serie-a/",
+       "url": "https://g1.globo.com/rss/g1/pop-arte/",
+       "name": "g1"
+      }
+     ]
+    },
+    {
+     "id": "esportes",
+     "title": "Sports",
+     "gnews": [
+      {
+       "q": "futebol OR vôlei OR basquete OR \"Fórmula 1\" OR UFC OR tênis",
+       "lang": "pt"
+      }
+     ],
+     "rss": [
+      {
+       "url": "https://ge.globo.com/rss/ge/",
        "name": "ge"
       }
      ]
     },
     {
-     "id": "champions-league",
-     "title": "Champions League",
+     "id": "cabaceiras",
+     "title": "Cabaceiras",
      "gnews": [
       {
-       "q": "\"Champions League\" UEFA",
-       "lang": "en"
-      }
-     ]
-    },
-    {
-     "id": "europa-league",
-     "title": "Europa and Conference League",
-     "gnews": [
-      {
-       "q": "\"Europa League\" OR \"Conference League\"",
-       "lang": "en"
-      }
-     ]
-    },
-    {
-     "id": "libertadores",
-     "title": "Libertadores and Sudamericana",
-     "gnews": [
-      {
-       "q": "Libertadores OR Sul-Americana",
+       "q": "Cabaceiras OR \"Roliúde Nordestina\" OR \"cinema brasileiro\" OR \"filme brasileiro\" OR novela OR Globoplay OR \"ator brasileiro\" OR \"atriz brasileira\"",
        "lang": "pt"
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "msports",
+   "title": "MSport's",
+   "topics": [
     {
-     "id": "copa-do-brasil",
-     "title": "Copa do Brasil",
+     "id": "m-soccer",
+     "title": "Soccer",
      "gnews": [
       {
-       "q": "\"Copa do Brasil\"",
+       "q": "\"Premier League\" OR \"La Liga\" OR \"Serie A\" OR Bundesliga OR \"Ligue 1\" OR \"Champions League\" OR \"Europa League\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+       "lang": "en"
+      },
+      {
+       "q": "Brasileirão OR Libertadores OR \"Copa do Brasil\" OR \"Sul-Americana\" -feminino -feminina",
        "lang": "pt"
+      }
+     ],
+     "rss": [
+      {
+       "url": "https://feeds.bbci.co.uk/sport/football/rss.xml",
+       "name": "BBC Sport"
       }
      ]
     },
     {
-     "id": "domestic-cups",
-     "title": "FA Cup, Copa del Rey and other cups",
+     "id": "m-football",
+     "title": "Football (NFL)",
      "gnews": [
       {
-       "q": "\"FA Cup\" OR \"Carabao Cup\" OR \"Copa del Rey\" OR \"Coppa Italia\" OR \"DFB-Pokal\" OR \"Coupe de France\"",
+       "q": "NFL OR \"college football\"",
+       "lang": "en"
+      }
+     ],
+     "rss": [
+      {
+       "url": "https://www.espn.com/espn/rss/nfl/news",
+       "name": "ESPN"
+      }
+     ]
+    },
+    {
+     "id": "m-basketball",
+     "title": "Basketball",
+     "gnews": [
+      {
+       "q": "NBA OR \"men's college basketball\" OR EuroLeague",
+       "lang": "en"
+      }
+     ],
+     "rss": [
+      {
+       "url": "https://www.espn.com/espn/rss/nba/news",
+       "name": "ESPN"
+      }
+     ]
+    },
+    {
+     "id": "m-baseball",
+     "title": "Baseball",
+     "gnews": [
+      {
+       "q": "MLB OR baseball -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+       "lang": "en"
+      }
+     ],
+     "rss": [
+      {
+       "url": "https://www.espn.com/espn/rss/mlb/news",
+       "name": "ESPN"
+      }
+     ]
+    },
+    {
+     "id": "m-hockey",
+     "title": "Hockey",
+     "gnews": [
+      {
+       "q": "NHL OR \"Stanley Cup\"",
+       "lang": "en"
+      }
+     ],
+     "rss": [
+      {
+       "url": "https://www.espn.com/espn/rss/nhl/news",
+       "name": "ESPN"
+      }
+     ]
+    },
+    {
+     "id": "m-tennis",
+     "title": "Tennis",
+     "gnews": [
+      {
+       "q": "ATP tennis OR \"Davis Cup\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
        "lang": "en"
       }
      ]
     },
     {
-     "id": "club-world-cup",
-     "title": "Club World Cup",
+     "id": "m-golf",
+     "title": "Golf",
      "gnews": [
       {
-       "q": "\"Club World Cup\" OR \"Intercontinental Cup\" FIFA",
+       "q": "\"PGA Tour\" OR \"LIV Golf\" OR \"DP World Tour\" OR \"Ryder Cup\" -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
+       "lang": "en"
+      }
+     ]
+    },
+    {
+     "id": "m-motorsport",
+     "title": "F1 and racing",
+     "gnews": [
+      {
+       "q": "\"Formula 1\" OR F1 OR NASCAR OR IndyCar OR MotoGP",
+       "lang": "en"
+      }
+     ],
+     "rss": [
+      {
+       "url": "https://www.autosport.com/rss/f1/news/",
+       "name": "Autosport"
+      }
+     ]
+    },
+    {
+     "id": "m-fight",
+     "title": "UFC and boxing",
+     "gnews": [
+      {
+       "q": "UFC OR boxing OR MMA -women -\"women's\" -feminino -feminina -WNBA -WTA -LPGA -NWSL -PWHL",
        "lang": "en"
       }
      ]
     }
    ]
+  },
+  {
+   "id": "wsports",
+   "title": "WSport's",
+   "topics": [
+    {
+     "id": "w-soccer",
+     "title": "Soccer",
+     "gnews": [
+      {
+       "q": "NWSL OR \"Women's Super League\" OR \"Women's Champions League\" OR \"Liga F\" OR \"women's soccer\" OR \"Women's World Cup\"",
+       "lang": "en"
+      },
+      {
+       "q": "\"Brasileirão Feminino\" OR \"futebol feminino\" OR \"seleção feminina\"",
+       "lang": "pt"
+      }
+     ]
+    },
+    {
+     "id": "w-basketball",
+     "title": "Basketball",
+     "gnews": [
+      {
+       "q": "WNBA OR \"women's college basketball\" OR \"Unrivaled\" basketball",
+       "lang": "en"
+      }
+     ]
+    },
+    {
+     "id": "w-tennis",
+     "title": "Tennis",
+     "gnews": [
+      {
+       "q": "WTA tennis OR \"Billie Jean King Cup\"",
+       "lang": "en"
+      }
+     ]
+    },
+    {
+     "id": "w-golf",
+     "title": "Golf",
+     "gnews": [
+      {
+       "q": "LPGA OR \"women's golf\" OR \"Solheim Cup\"",
+       "lang": "en"
+      }
+     ]
+    },
+    {
+     "id": "w-volleyball",
+     "title": "Volleyball",
+     "gnews": [
+      {
+       "q": "\"women's volleyball\" OR \"League One Volleyball\" OR \"Pro Volleyball Federation\"",
+       "lang": "en"
+      },
+      {
+       "q": "\"vôlei feminino\" OR \"Superliga feminina\"",
+       "lang": "pt"
+      }
+     ]
+    },
+    {
+     "id": "w-softball",
+     "title": "Softball",
+     "gnews": [
+      {
+       "q": "softball (college OR \"Athletes Unlimited\" OR AUSL OR NCAA)",
+       "lang": "en"
+      }
+     ]
+    },
+    {
+     "id": "w-hockey",
+     "title": "Hockey",
+     "gnews": [
+      {
+       "q": "PWHL OR \"women's hockey\"",
+       "lang": "en"
+      }
+     ]
+    },
+    {
+     "id": "w-fight",
+     "title": "UFC and boxing",
+     "gnews": [
+      {
+       "q": "\"women's boxing\" OR \"women's UFC\" OR \"women's MMA\" OR \"Katie Taylor\" OR \"Valentina Shevchenko\"",
+       "lang": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rl",
+   "title": "RL Esports",
+   "type": "liquipedia"
   }
  ],
  "trusted_sources": {
@@ -466,7 +556,29 @@
    "ABC News",
    "Fox News",
    "The Hill",
-   "USA TODAY"
+   "USA TODAY",
+   "Billboard",
+   "Rolling Stone",
+   "Variety",
+   "The Hollywood Reporter",
+   "Deadline",
+   "CBS Sports",
+   "NBC Sports",
+   "Pitchfork",
+   "Autosport",
+   "Formula 1",
+   "NFL.com",
+   "NBA.com",
+   "MLB.com",
+   "NHL.com",
+   "WNBA",
+   "LPGA",
+   "ATP Tour",
+   "WTA",
+   "Olympics.com",
+   "Omelete",
+   "Notícias da TV",
+   "Gshow"
   ],
   "0.85": [
    "Al Jazeera",

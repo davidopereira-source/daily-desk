@@ -65,6 +65,19 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 .front article:first-of-type h3{font-size:24px;line-height:1.1}
 .tag{font-size:12px;font-weight:700;color:var(--ink);background:var(--chip);padding:2px 8px;border-radius:10px}
 .empty{padding:40px 0;color:var(--mute)}
+.withtable{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.withtable .stand{border-bottom:0;padding-bottom:0}
+.withtable .sgrid,.withtable .sgrid.small,.withtable .sgrid.one{grid-template-columns:minmax(0,1fr)}
+.withtable .st{font-size:13px}
+.withtable .st th,.withtable .st td{padding:4px 6px;line-height:1.25}
+.withtable .st td:first-child{width:2.2em}
+.withtable .sgrid h3{margin:12px 0 2px;font-size:13px}
+.withtable .stand>h2{font-size:21px}
+.scol{padding-top:24px}
+.scol>h2{font-size:21px;margin:0 0 4px;padding-bottom:6px;border-bottom:3px solid var(--ink)}
+.scol article:first-of-type h3{font-size:21px;line-height:1.15}
+.scol article{padding:12px 0;border-bottom:1px solid var(--line)}.scol article:last-child{border-bottom:0}
+@media(max-width:900px){.withtable{grid-template-columns:minmax(0,1fr);gap:0}}
 .ticker{display:flex;align-items:stretch;border-top:1px solid var(--line);background:var(--bg);font-size:14px;min-height:40px}
 .tk-label{flex:none;display:flex;align-items:center;gap:7px;padding:0 12px 0 0;font-weight:850;letter-spacing:.06em;text-transform:uppercase;font-size:12px;color:var(--red)}
 .tk-label i,.tk-live i{width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block}
@@ -221,6 +234,13 @@ function section(s){
   const list=s.stories.filter(st=>(want==='all'||st.topics.includes(want))&&(!q||(st.title+' '+st.source).toLowerCase().includes(q)));
   const table=lg!=='all'?standings(s,lg):'';
   if(!list.length){$('#main').innerHTML=table+'<p class="empty">No stories match right now.</p>';return}
+  if(table){
+    // Table on the left, the league's top stories beside it, the rest below.
+    const t=(s.standings||{})[lg], rows=t.groups.reduce((n,g)=>n+g.rows.length+2,0);
+    const n=Math.max(4,Math.min(12,Math.round(rows/4.5))), side=photoFirst(list).slice(0,n), more=list.filter(st=>!side.includes(st));
+    $('#main').innerHTML=`<div class="withtable"><div>${table}</div><aside class="scol" aria-label="Top stories"><h2>Top stories</h2>${side.map((st,i)=>card(st,s,true,'h3',i?'thumb':'top')).join('')}</aside></div>${more.length?`<div class="grid">${more.map(st=>card(st,s,true,'h3','top')).join('')}</div>`:''}`;
+    return;
+  }
   const [a,...rest]=photoFirst(list);
   $('#main').innerHTML=table+`<div class="lead"><div>${card(a,s,true,'h2','top')}</div><div class="side">${rest.slice(0,4).map(st=>card(st,s,true,'h3','thumb')).join('')}</div></div><div class="grid">${rest.slice(4).map(st=>card(st,s,true,'h3','top')).join('')}</div>`;
 }

@@ -253,7 +253,7 @@ def liquipedia_section():
 IMG_BUDGET = 220  # new article pages looked up per run
 
 
-def add_photos(out):
+def add_photos(out, photo_pool=()):
     """Give stories without a feed photo the publisher's preview image (cached across runs)."""
     if os.environ.get("NEWS_FIXTURE"):
         return
@@ -262,7 +262,7 @@ def add_photos(out):
     prev = os.environ.get("PREVIOUS_NEWS_URL")
     if prev:
         try:
-            cache = json.loads(fetch(prev.rsplit("/", 1)[0] + "/images.json"))
+            cache = json.loads(fetch(prev.rsplit("/", 1)[0] + "/photos.json"))
         except Exception:
             pass
     # Most visible stories first: section front, then each sport/topic and league.
@@ -292,17 +292,38 @@ def add_photos(out):
         try:
             return link, images.find_image(link)
         except Exception:
-            return link, ""
+            return link, None  # network error or blocked: try again next run
     with ThreadPoolExecutor(10) as ex:
         for link, img in ex.map(look, todo):
-            cache[link] = img
+            if img is not None:
+                cache[link] = img
     for st in order:
         if not st["image"]:
             st["image"] = next((cache[l] for l in st["_cands"] if cache.get(l)), "")
+    # Still no photo: borrow one from an outlet's own story about the same event
+    # (shares at least three title words, or two plus a strong overlap, within a day).
+    borrowed = 0
+    for st in order:
+        if st["image"]:
+            continue
+        tok = tokens(st["title"])
+        best, best_v = "", 0
+        for t2, img, ts in photo_pool:
+            shared = len(tok & t2)
+            if shared < 2 or abs(ts - st["ts"]) > 30 * 3600:
+                continue
+            j = shared / len(tok | t2)
+            if (shared >= 3 and j >= 0.2) or j >= 0.3:
+                if j > best_v:
+                    best, best_v = img, j
+        if best:
+            st["image"] = best
+            borrowed += 1
+    print("photos borrowed from related outlet stories:", borrowed)
     # Keep the cache from growing forever: only links still on the page, plus new hits.
     live = {l for s_ in out["sections"] for st in s_.get("stories", []) for l in st.get("_cands", [])}
     cache = {k: v for k, v in cache.items() if k in live}
-    with open(os.path.join(ROOT, "site", "images.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "site", "photos.json"), "w", encoding="utf-8") as f:
         json.dump(cache, f, separators=(",", ":"))
     n = sum(1 for s_ in out["sections"] for st in s_.get("stories", []) if st.get("image"))
     t = sum(len(s_.get("stories", [])) for s_ in out["sections"])
@@ -329,12 +350,15 @@ def main():
     cfg = json.load(open(os.path.join(ROOT, "feeds.json"), encoding="utf-8"))
     trust = cfg["trusted_sources"]
     jobs = []  # (section_id, topic_id, url, default_source, lang)
+    filters = {}  # (section_id, url) -> (only regex, skip regex), e.g. keep men's/women's apart
     for sec in cfg["sections"]:
         for tp in sec.get("topics", []):
             for g in tp.get("gnews", []):
                 jobs.append((sec["id"], tp["id"], gnews_url(g["q"], g.get("lang", "en")), "Google News", g.get("lang", "en")))
             for r in tp.get("rss", []):
                 jobs.append((sec["id"], tp["id"], r["url"], r["name"], r.get("lang", "")))
+                if r.get("only") or r.get("skip"):
+                    filters[(sec["id"], r["url"])] = (r.get("only"), r.get("skip"))
             # Same search, limited to the section's big outlets (5 sites per query).
             sites = tp.get("outlets", [])
             for g in tp.get("gnews", [])[:1]:
@@ -368,15 +392,21 @@ def main():
     now = time.time()
     failed = [{"url": j[2], "error": err} for j, _, err in results if err]
     out = {"generated": int(now), "sections": [], "failed_feeds": len(failed)}
+    photo_pool = []  # (title tokens, photo, time) from outlets' own feeds
     for sec in cfg["sections"]:
         if sec.get("type") == "liquipedia":
             out["sections"].append(dict(liquipedia_section(), id=sec["id"], title=sec["title"], type="liquipedia"))
             continue
         pool = []
-        for (sid, tid, _, _, lang), items, _ in results:
+        for (sid, tid, url, _, lang), items, _ in results:
             if sid != sec["id"]:
                 continue
+            only, skip = filters.get((sid, url), (None, None))
             for it in items:
+                if only and not re.search(only, it["title"] + " " + it["summary"], re.I):
+                    continue
+                if skip and re.search(skip, it["title"], re.I):
+                    continue
                 ts = it["ts"] or now - 6 * 3600
                 age_h = max(0.0, (now - ts) / 3600)
                 if age_h > MAX_AGE_H or JUNK.search(it["title"]):
@@ -387,6 +417,7 @@ def main():
                 pool.append(it)
         pool.sort(key=lambda i: -i["w"])
         direct = [i for i in pool if "news.google.com" not in i["link"]]
+        photo_pool.extend((i["tok"], i["image"], i["ts"]) for i in direct if i.get("image"))
         print("  %s: %d items, %d from outlets' own feeds (%d with photo)" % (
             sec["id"], len(pool), len(direct), sum(1 for i in direct if i.get("image"))))
 
@@ -447,12 +478,6 @@ def main():
                 for s in [s for s in stories if lid in s["topics"]][:8]:
                     add(s)
         keep.sort(key=lambda s: -s["score"])
-        if os.environ.get("DEBUG_PHOTOS"):
-            for st in keep[:12]:
-                print("   dbg %s img=%s cands=%d %s | %s" % (sec["id"], bool(st["image"]), len(st["_cands"]), st["source"], st["title"][:60]))
-            dsts = [i for i in pool if "news.google.com" not in i["link"]][:5]
-            for i in dsts:
-                print("   dbg direct", i["source"], round(i["w"], 3), i["title"][:60])
         out["sections"].append({
             "id": sec["id"], "title": sec["title"],
             "topics": [dict({"id": t["id"], "title": t["title"]},
@@ -465,7 +490,7 @@ def main():
         if tables:
             out["sections"][-1]["standings"] = tables
 
-    add_photos(out)
+    add_photos(out, photo_pool)
     out["trending"] = pick_trending(out)
     for s_ in out["sections"]:
         for st in s_.get("stories", []):

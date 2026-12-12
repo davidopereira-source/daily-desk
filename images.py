@@ -7,7 +7,8 @@ news.json between runs, so each article is looked up only once.
 """
 import html, re, urllib.parse, urllib.request
 
-UA = "Mozilla/5.0 (compatible; DailyDesk/1.0; link preview; +https://github.com/davidopereira-source/daily-desk)"
+UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
+      "Chrome/131.0 Safari/537.36 DailyDesk-link-preview")
 META = re.compile(r"<meta\b[^>]*>", re.I)
 ATTR = re.compile(r'([a-zA-Z:_-]+)\s*=\s*("([^"]*)"|\'([^\']*)\')')
 BAD = re.compile(r"logo|placeholder|default[-_.]|blank\.|sprite|favicon|/icons?/|avatar", re.I)

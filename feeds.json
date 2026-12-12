@@ -279,6 +279,26 @@
       {
        "url": "https://feeds.bbci.co.uk/sport/football/rss.xml",
        "name": "BBC Sport"
+      },
+      {
+       "name": "The Guardian",
+       "url": "https://www.theguardian.com/football/rss",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "Sky Sports",
+       "url": "https://www.skysports.com/rss/11095",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "Yahoo Sports",
+       "url": "https://sports.yahoo.com/soccer/rss/",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "CBS Sports",
+       "url": "https://www.cbssports.com/rss/headlines/soccer/",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
       }
      ],
      "leagues": [
@@ -454,6 +474,33 @@
         }
        ]
       }
+     ],
+     "rss": [
+      {
+       "name": "CBS Sports",
+       "url": "https://www.cbssports.com/rss/headlines/nfl/",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "Yahoo Sports",
+       "url": "https://sports.yahoo.com/nfl/rss/",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "The New York Times",
+       "url": "https://rss.nytimes.com/services/xml/rss/nyt/ProFootball.xml",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "The Guardian",
+       "url": "https://www.theguardian.com/sport/nfl/rss",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "CBS Sports",
+       "url": "https://www.cbssports.com/rss/headlines/college-football/",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      }
      ]
     },
     {
@@ -505,6 +552,28 @@
          "lang": "pt"
         }
        ]
+      }
+     ],
+     "rss": [
+      {
+       "name": "CBS Sports",
+       "url": "https://www.cbssports.com/rss/headlines/nba/",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "Yahoo Sports",
+       "url": "https://sports.yahoo.com/nba/rss/",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "The New York Times",
+       "url": "https://rss.nytimes.com/services/xml/rss/nyt/ProBasketball.xml",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "CBS Sports",
+       "url": "https://www.cbssports.com/rss/headlines/college-basketball/",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
       }
      ]
     },
@@ -558,6 +627,23 @@
         }
        ]
       }
+     ],
+     "rss": [
+      {
+       "name": "CBS Sports",
+       "url": "https://www.cbssports.com/rss/headlines/mlb/",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "Yahoo Sports",
+       "url": "https://sports.yahoo.com/mlb/rss/",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "The New York Times",
+       "url": "https://rss.nytimes.com/services/xml/rss/nyt/Baseball.xml",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      }
      ]
     },
     {
@@ -600,6 +686,23 @@
         }
        ]
       }
+     ],
+     "rss": [
+      {
+       "name": "CBS Sports",
+       "url": "https://www.cbssports.com/rss/headlines/nhl/",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "Yahoo Sports",
+       "url": "https://sports.yahoo.com/nhl/rss/",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "The New York Times",
+       "url": "https://rss.nytimes.com/services/xml/rss/nyt/Hockey.xml",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      }
      ]
     },
     {
@@ -641,6 +744,23 @@
          "lang": "en"
         }
        ]
+      }
+     ],
+     "rss": [
+      {
+       "name": "BBC Sport",
+       "url": "https://feeds.bbci.co.uk/sport/tennis/rss.xml",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "The Guardian",
+       "url": "https://www.theguardian.com/sport/tennis/rss",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "Sky Sports",
+       "url": "https://www.skysports.com/rss/12110",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
       }
      ]
     },
@@ -694,6 +814,28 @@
         }
        ]
       }
+     ],
+     "rss": [
+      {
+       "name": "BBC Sport",
+       "url": "https://feeds.bbci.co.uk/sport/golf/rss.xml",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "The Guardian",
+       "url": "https://www.theguardian.com/sport/golf/rss",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "Sky Sports",
+       "url": "https://www.skysports.com/rss/12176",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "CBS Sports",
+       "url": "https://www.cbssports.com/rss/headlines/golf/",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      }
      ]
     },
     {
@@ -709,6 +851,21 @@
       {
        "url": "https://www.autosport.com/rss/f1/news/",
        "name": "Autosport"
+      },
+      {
+       "name": "BBC Sport",
+       "url": "https://feeds.bbci.co.uk/sport/formula1/rss.xml",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "Sky Sports",
+       "url": "https://www.skysports.com/rss/12433",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "The Guardian",
+       "url": "https://www.theguardian.com/sport/formulaone/rss",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
       }
      ],
      "leagues": [
@@ -794,6 +951,33 @@
         }
        ]
       }
+     ],
+     "rss": [
+      {
+       "name": "BBC Sport",
+       "url": "https://feeds.bbci.co.uk/sport/boxing/rss.xml",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "The Guardian",
+       "url": "https://www.theguardian.com/sport/boxing/rss",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "Sky Sports",
+       "url": "https://www.skysports.com/rss/12183",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "MMA Fighting",
+       "url": "https://www.mmafighting.com/rss/current",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "The Guardian",
+       "url": "https://www.theguardian.com/sport/mma/rss",
+       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      }
      ]
     }
    ]
@@ -876,6 +1060,20 @@
         }
        ]
       }
+     ],
+     "rss": [
+      {
+       "name": "The Guardian",
+       "url": "https://www.theguardian.com/football/womensfootball/rss"
+      },
+      {
+       "name": "BBC Sport",
+       "url": "https://feeds.bbci.co.uk/sport/football/womens/rss.xml"
+      },
+      {
+       "name": "The Equalizer",
+       "url": "https://equalizersoccer.com/feed/"
+      }
      ]
     },
     {
@@ -917,6 +1115,21 @@
          "lang": "en"
         }
        ]
+      }
+     ],
+     "rss": [
+      {
+       "name": "CBS Sports",
+       "url": "https://www.cbssports.com/rss/headlines/wnba/"
+      },
+      {
+       "name": "Yahoo Sports",
+       "url": "https://sports.yahoo.com/wnba/rss/"
+      },
+      {
+       "name": "CBS Sports",
+       "url": "https://www.cbssports.com/rss/headlines/college-basketball/",
+       "only": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
       }
      ]
     },
@@ -960,6 +1173,23 @@
         }
        ]
       }
+     ],
+     "rss": [
+      {
+       "name": "BBC Sport",
+       "url": "https://feeds.bbci.co.uk/sport/tennis/rss.xml",
+       "only": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "The Guardian",
+       "url": "https://www.theguardian.com/sport/tennis/rss",
+       "only": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "Sky Sports",
+       "url": "https://www.skysports.com/rss/12110",
+       "only": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      }
      ]
     },
     {
@@ -1001,6 +1231,23 @@
          "lang": "en"
         }
        ]
+      }
+     ],
+     "rss": [
+      {
+       "name": "The Guardian",
+       "url": "https://www.theguardian.com/sport/golf/rss",
+       "only": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "BBC Sport",
+       "url": "https://feeds.bbci.co.uk/sport/golf/rss.xml",
+       "only": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "CBS Sports",
+       "url": "https://www.cbssports.com/rss/headlines/golf/",
+       "only": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
       }
      ]
     },
@@ -1058,7 +1305,8 @@
         }
        ]
       }
-     ]
+     ],
+     "rss": []
     },
     {
      "id": "w-softball",
@@ -1090,7 +1338,8 @@
         }
        ]
       }
-     ]
+     ],
+     "rss": []
     },
     {
      "id": "w-hockey",
@@ -1132,7 +1381,8 @@
         }
        ]
       }
-     ]
+     ],
+     "rss": []
     },
     {
      "id": "w-fight",
@@ -1164,7 +1414,25 @@
         }
        ]
       }
+     ],
+     "rss": [
+      {
+       "name": "The Guardian",
+       "url": "https://www.theguardian.com/sport/mma/rss",
+       "only": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      },
+      {
+       "name": "BBC Sport",
+       "url": "https://feeds.bbci.co.uk/sport/boxing/rss.xml",
+       "only": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
+      }
      ]
+    }
+   ],
+   "rss": [
+    {
+     "name": "Just Women's Sports",
+     "url": "https://justwomenssports.com/feed/"
     }
    ]
   },

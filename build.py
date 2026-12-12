@@ -320,9 +320,33 @@ def add_photos(out, photo_pool=()):
             st["image"] = best
             borrowed += 1
     print("photos borrowed from related outlet stories:", borrowed)
+    # Check that the photos people will see actually load; drop the ones that don't.
+    visible = []
+    for st in order[:900]:
+        if st["image"] and st["image"] not in visible:
+            visible.append(st["image"])
+    unchecked = [u for u in visible if "ok:" + u not in cache][:400]
+    def check(u):
+        try:
+            return u, images.image_ok(u)
+        except Exception:
+            return u, False
+    with ThreadPoolExecutor(12) as ex:
+        for u, good in ex.map(check, unchecked):
+            cache["ok:" + u] = good
+    dropped = 0
+    for st in order:
+        if st["image"] and cache.get("ok:" + st["image"]) is False:
+            st["image"] = ""
+            dropped += 1
+    print("photos checked: %d new, %d stories lost a photo that would not load" % (len(unchecked), dropped))
     # Keep the cache from growing forever: only links still on the page, plus new hits.
     live = {l for s_ in out["sections"] for st in s_.get("stories", []) for l in st.get("_cands", [])}
+    live |= {"ok:" + u for u in visible}
     cache = {k: v for k, v in cache.items() if k in live}
+    for s_ in out["sections"]:
+        for st in s_.get("stories", [])[:2]:
+            print("   sample", s_["id"], (st.get("image") or "-")[:120])
     with open(os.path.join(ROOT, "site", "photos.json"), "w", encoding="utf-8") as f:
         json.dump(cache, f, separators=(",", ":"))
     n = sum(1 for s_ in out["sections"] for st in s_.get("stories", []) if st.get("image"))

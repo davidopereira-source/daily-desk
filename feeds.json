@@ -969,11 +969,6 @@
        "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
       },
       {
-       "name": "MMA Fighting",
-       "url": "https://www.mmafighting.com/rss/current",
-       "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"
-      },
-      {
        "name": "The Guardian",
        "url": "https://www.theguardian.com/sport/mma/rss",
        "skip": "\\b(women|women's|womens|woman|WNBA|WTA|LPGA|NWSL|PWHL|WSL|Liga F|Lionesses|USWNT|Matildas|Unrivaled|girls|feminin[oa])\\b"

@@ -46,3 +46,12 @@ def find_image(link):
     with urllib.request.urlopen(req, timeout=12) as r:
         page = r.read(400_000).decode("utf-8", "replace")
         return og_image(page, r.geturl())
+
+
+def image_ok(url):
+    """True if the photo loads without a referrer (as the page requests it) and is a real image."""
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "image/avif,image/webp,image/*,*/*;q=0.8",
+                                               "Range": "bytes=0-2047"})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        kind = r.headers.get("Content-Type", "")
+        return r.status in (200, 206) and kind.startswith("image/")

@@ -10,7 +10,7 @@ Ranking ("most interesting"):
 Near-duplicate headlines are merged into one story that lists the other outlets.
 """
 import json, math, os, re, shutil, subprocess, sys, time, unicodedata
-import urllib.parse, urllib.request
+import html.entities, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from email.utils import parsedate_to_datetime
@@ -82,8 +82,22 @@ def clean(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
+def fix_entities(raw):
+    """Some feeds use HTML entities such as &nbsp; that plain XML rejects."""
+    keep = {b"amp", b"lt", b"gt", b"quot", b"apos"}
+    def rep(m):
+        name = m.group(1)
+        if name in keep:
+            return m.group(0)
+        return html.entities.html5.get(name.decode() + ";", "").encode("utf-8")
+    return re.sub(rb"&([A-Za-z][A-Za-z0-9]*);", rep, raw)
+
+
 def parse_feed(raw, default_source):
-    root = ET.fromstring(raw)
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError:
+        root = ET.fromstring(fix_entities(raw))
     atom = "{http://www.w3.org/2005/Atom}"
     items = []
     for it in root.iter("item"):

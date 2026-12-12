@@ -79,7 +79,8 @@ def build():
     games = []
     for label, path, gs, _ in res:
         # Live first, then the next kick-offs, then the latest finals (last 18 hours).
-        gs = [g for g in gs if g["state"] != "post" or now - g["ts"] < 18 * 3600]
+        gs = [g for g in gs if (g["state"] != "post" or now - g["ts"] < 18 * 3600)
+              and (g["state"] != "pre" or g["ts"] - now < 36 * 3600)]  # nothing days away
         gs.sort(key=lambda g: ({"in": 0, "pre": 1, "post": 2}.get(g["state"], 3), g["ts"] if g["state"] != "post" else -g["ts"]))
         games += gs[:PER_LEAGUE]
     cors = any(c in ("*", "https://davidopereira-source.github.io") for _, _, _, c in res)
